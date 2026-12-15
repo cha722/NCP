@@ -260,12 +260,12 @@
   }
 
   function titleCase(x) { return String(x || '').toLowerCase().replace(/(^|[\s-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
-  function addFromCard(id, parts) {
+  function addFromCard(id, g, nom, prenom) {
     var n = parseInt(id.replace(/\D/g, ''), 10) || 0;
-    state.students.push({ id: id, groupe: parts[1] || '?', nom: titleCase(parts[2]), prenom: titleCase(parts[3] || ''), sexe: '', ordre: n });
+    state.students.push({ id: id, groupe: g || '?', nom: titleCase(nom), prenom: titleCase(prenom || ''), sexe: '', ordre: n });
     if (state.nextId <= n) state.nextId = n + 1;
     reindex(); save(true);
-    toast('Élève ajouté depuis sa carte : ' + titleCase((parts[3] || '') + ' ' + parts[2]));
+    toast('Élève ajouté depuis sa carte : ' + titleCase((prenom ? prenom + ' ' : '') + nom));
     setTimeout(renderAll, 0);
   }
 
@@ -353,9 +353,11 @@
     var seen = lastSeen[text];
     lastSeen[text] = now;
     if (seen && now - seen < 1500) return; // même carte encore devant la caméra
-    if (text.indexOf(QR_PREFIX) !== 0) { ticket('err', { name: 'QR non reconnu', sub: 'Ce n\'est pas une carte élève', main: '?' }); beep(200, 0.15); return; }
-    var parts = text.slice(QR_PREFIX.length).split(':'), id = parts[0];
-    if (!byId[id] && parts.length >= 3) addFromCard(id, parts);
+    var id, g = null, nom = null, prenom = '';
+    if (/^E\d+(:|$)/.test(text)) { var a = text.split(':'); id = a[0]; if (a.length >= 3) { g = a[1]; nom = a.slice(2).join(' '); } }
+    else if (text.indexOf(QR_PREFIX) === 0) { var b = text.slice(QR_PREFIX.length).split(':'); id = b[0]; if (b.length >= 3) { g = b[1]; nom = b[2]; prenom = b[3] || ''; } }
+    else { ticket('err', { name: 'QR non reconnu', sub: 'Ce n\'est pas une carte élève', main: '?' }); beep(200, 0.15); return; }
+    if (!byId[id] && nom) addFromCard(id, g, nom, prenom);
     recordLap(id, 'qr');
   }
 
@@ -396,12 +398,12 @@
         } catch (e) { this.detector = null; }
       }
       if (!this.detector && !this.pool) {
-        var self = this, nW = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1));
+        var self = this, nW = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
         this.pool = [];
         try {
           for (var k = 0; k < nW; k++) (function () {
             var wk = { w: new Worker('scan-worker.js'), busy: false, t: 0 };
-            wk.w.onmessage = function (e) { wk.busy = false; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); };
+            wk.w.onmessage = function (e) { wk.busy = false; self._fc++; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); self.pump(); };
             wk.w.onerror = function () { wk.dead = true; wk.busy = false; };
             self.pool.push(wk);
           })();
@@ -418,6 +420,7 @@
     },
     stop: function (quiet) {
       this.running = false;
+      this.queue.forEach(function (x) { if (x && x.close) x.close(); }); this.queue = [];
       if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); });
       this.stream = null; this.torchOn = false;
       $('video').srcObject = null;
@@ -434,55 +437,72 @@
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { self.tick(); });
       else requestAnimationFrame(function () { self.tick(); });
     },
-    tick: async function () {
-      var v = $('video');
+    // Chaque image de la caméra est capturée (aucune n'est sautée) puis analysée en parallèle :
+    // quand un élève passe en courant, il n'y a que 4-5 images utiles, il faut toutes les lire.
+    queue: [], detBusy: false, _n: 0,
+    tick: function () {
+      var v = $('video'), self = this;
       if (!this.running) return;
-      if (!this.busy && v.readyState >= 2 && v.videoWidth) {
-        this.busy = true;
-        this._fc++;
+      if (v.readyState >= 2 && v.videoWidth) {
         var now = performance.now();
         if (now - this._ft > 1000) {
           this.fps = this._fc; this._fc = 0; this._ft = now;
-          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur jsQR ×' + this.livePool().length) + ' · ' + this.fps + ' images/s';
+          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur jsQR ×' + Math.max(1, this.livePool().length)) + ' · ' + this.fps + ' images/s analysées';
         }
         try {
           if (this.detector) {
-            var codes = await this.detector.detect(v);
-            for (var i = 0; i < codes.length; i++) onCode(codes[i].rawValue);
-            this.busy = false;
+            if (this.queue.length < 4 && window.createImageBitmap) {
+              createImageBitmap(v).then(function (bm) { self.push(bm); }).catch(function () {});
+            } else if (!window.createImageBitmap) this.push(v);
           } else {
-            this.jsqr(v);
+            this.push(this.grab(v));
           }
-        } catch (e) { this.busy = false; }
+        } catch (e) { /* image ratée */ }
       }
       this.schedule();
     },
-    livePool: function () { return (this.pool || []).filter(function (w) { return !w.dead; }); },
-    // alterne image entière réduite (QR proches/grands) et centre agrandi (QR plus loin) ;
-    // chaque image part vers un lecteur libre : plusieurs images analysées en même temps
-    jsqr: function (v) {
-      var vw = v.videoWidth, vh = v.videoHeight, sx = 0, sy = 0, sw = vw, sh = vh, maxSide = 560;
-      this._alt = (this._alt + 1) % 6;
-      if (this._alt % 2 === 1) { sw = Math.round(vw * 0.55); sh = Math.round(vh * 0.55); sx = (vw - sw) >> 1; sy = (vh - sh) >> 1; maxSide = 480; }
-      var sc = Math.min(1, maxSide / Math.max(sw, sh)), w = Math.round(sw * sc), h = Math.round(sh * sc);
-      var pool = this.livePool(), free = null, now = performance.now();
-      for (var i = 0; i < pool.length; i++) {
-        if (pool[i].busy && now - pool[i].t > 2000) pool[i].dead = true; // lecteur bloqué
-        else if (!pool[i].busy) { free = pool[i]; break; }
+    push: function (item) {
+      this.queue.push(item);
+      while (this.queue.length > 6) { var old = this.queue.shift(); if (old && old.close) old.close(); }
+      this.pump();
+    },
+    pump: function () {
+      var self = this;
+      if (this.detector) {
+        if (this.detBusy || !this.queue.length) return;
+        var bm = this.queue.shift(); this.detBusy = true;
+        this.detector.detect(bm).then(function (codes) {
+          self._fc++;
+          for (var i = 0; i < codes.length; i++) onCode(codes[i].rawValue);
+        }).catch(function () {}).then(function () { if (bm && bm.close) bm.close(); self.detBusy = false; self.pump(); });
+        return;
       }
-      if (pool.length && !free) { this.busy = false; return; } // tous occupés : on saute cette image
+      var pool = this.livePool(), now = performance.now();
+      if (!pool.length) { // pas de lecteur en arrière-plan : on lit la dernière image tout de suite
+        var it = this.queue.pop(); this.queue.length = 0;
+        if (it) { var r = window.jsQR(it.data, it.w, it.h, { inversionAttempts: 'dontInvert' }); this._fc++; if (r && r.data) onCode(r.data); }
+        return;
+      }
+      for (var k = 0; k < pool.length && this.queue.length; k++) {
+        var wk = pool[k];
+        if (wk.busy && now - wk.t > 2500) { wk.dead = true; continue; }
+        if (wk.busy) continue;
+        var f = this.queue.shift();
+        wk.busy = true; wk.t = now;
+        wk.w.postMessage({ id: ++this._id, w: f.w, h: f.h, buf: f.data.buffer, strips: f.strips }, [f.data.buffer]);
+      }
+    },
+    livePool: function () { return (this.pool || []).filter(function (w) { return !w.dead; }); },
+    // image entière en haute résolution (960 px : en dessous, un QR flou n'est plus lisible) ;
+    // une image sur 4 : recherche de plusieurs QR (élèves qui arrivent ensemble)
+    grab: function (v) {
+      var vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 960 / Math.max(vw, vh)), w = Math.round(vw * sc), h = Math.round(vh * sc);
       if (this.canvas.width !== w) this.canvas.width = w;
       if (this.canvas.height !== h) this.canvas.height = h;
-      this.ctx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+      this.ctx.drawImage(v, 0, 0, w, h);
       var img = this.ctx.getImageData(0, 0, w, h);
-      if (free) {
-        free.busy = true; free.t = now;
-        free.w.postMessage({ id: ++this._id, w: w, h: h, buf: img.data.buffer, strips: this._alt === 0 || this._alt === 4 }, [img.data.buffer]);
-      } else {
-        var r = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
-        if (r && r.data) onCode(r.data);
-      }
-      this.busy = false;
+      this._n = (this._n + 1) % 4;
+      return { data: img.data, w: w, h: h, strips: this._n === 0 };
     },
     // Anti-flou : temps de pose court (≈1/500 s) pour lire les QR d'élèves qui courent
     setBlur: async function (on) {
@@ -735,16 +755,17 @@
 
   // ================================================================== QR codes
   var qrCache = {};
-  // Contenu du QR : CPF:E001:1:DUPONT:ALEX (id, groupe, nom, prénom) — la carte marche même sans la liste importée.
-  // Majuscules sans accents = mode alphanumérique = QR le plus simple possible (scan rapide).
+  // Contenu du QR : E001:1:DUPONT ALEX (id, groupe, nom) — 20 caractères max en majuscules sans accents :
+  // QR version 1 (21×21, les plus gros carrés possibles) = le seul lisible quand l'élève passe en courant.
+  // La carte marche même sans la liste importée (l'élève est ajouté au premier scan).
   function qrNorm(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').replace(/\s+/g, ' ').trim(); }
   function qrPayload(s) {
-    var t = QR_PREFIX + s.id + ':' + qrNorm(s.groupe) + ':' + qrNorm(s.nom) + ':' + qrNorm(s.prenom);
-    return t.length > 38 ? t.slice(0, 38) : t; // reste en version 2 (25×25)
+    var t = s.id + ':' + qrNorm(s.groupe) + ':' + qrNorm(s.nom + ' ' + (s.prenom || ''));
+    return t.slice(0, 20).trim(); // capacité de la version 1 (niveau M)
   }
   function qrSvg(text) {
     if (qrCache[text]) return qrCache[text];
-    var qr = window.qrcode(0, 'M');
+    var qr = window.qrcode(1, 'M');
     try { qr.addData(text, 'Alphanumeric'); qr.make(); } catch (e) { qr = window.qrcode(0, 'M'); qr.addData(text); qr.make(); }
     var n = qr.getModuleCount(), q = 4, size = n + q * 2, d = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) {
