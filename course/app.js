@@ -39,7 +39,7 @@
   var saveTimer = null;
   function save(now) {
     clearTimeout(saveTimer);
-    var w = function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast('⚠️ Mémoire pleine : exportez une sauvegarde'); } };
+    var w = function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast('Mémoire pleine : exportez une sauvegarde'); } };
     if (now) w(); else saveTimer = setTimeout(w, 40);
   }
   window.addEventListener('pagehide', function () { save(true); });
@@ -233,11 +233,30 @@
     } catch (e) { /* */ }
   }
   function vibrate(p) { if (state.settings.sound && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { /* */ } } }
-  var flashTimer = null;
-  function flash(kind, html, ms) {
-    var f = $('flash');
-    f.className = 'flash ' + kind + ' show'; f.innerHTML = html;
-    clearTimeout(flashTimer); flashTimer = setTimeout(function () { f.classList.remove('show'); }, ms || 650);
+  // Ticket de passage : s'empile sur la vidéo (plusieurs élèves peuvent passer en même temps)
+  var TK_MS = { ok: 1700, fin: 2600, err: 1900, dup: 900 };
+  function ticket(kind, o) {
+    var box = $('tickets'), el = document.createElement('div'), segs = '';
+    el.className = 'tk ' + kind;
+    if (o.T) {
+      for (var i = 0; i < o.T; i++) segs += '<i class="' + (i < o.lap ? 'on' : '') + (i === o.lap - 1 && kind !== 'dup' ? ' new' : '') + '"></i>';
+      segs = '<div class="tk-segs">' + segs + '</div>';
+    }
+    el.innerHTML = '<div class="tk-tag">' + (kind === 'fin' ? '<span>' + esc(o.tag || '') + '</span>' : esc(o.tag || '')) + '</div>' +
+      '<div class="tk-body"><div class="tk-name">' + esc(o.name) + '</div>' + (o.sub ? '<div class="tk-sub">' + esc(o.sub) + '</div>' : '') + segs + '</div>' +
+      '<div class="tk-main">' + esc(o.main || '') + '</div>';
+    box.insertBefore(el, box.firstChild);
+    var maxT = document.body.classList.contains('fixed-mode') ? 4 : 2;
+    while (box.children.length > maxT) box.removeChild(box.lastChild);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, TK_MS[kind] || 1500);
+    if (kind !== 'dup') { var p = $('pulse'); p.className = 'pulse'; void p.offsetWidth; p.className = 'pulse ' + kind; }
+  }
+  function feed(kind, tag, name, extra) {
+    var ol = $('feed'), li = document.createElement('li');
+    li.className = kind;
+    li.innerHTML = '<span class="ft">' + esc(tag) + '</span><span class="fn">' + esc(name) + '</span><span class="fx">' + esc(extra) + '</span>';
+    ol.insertBefore(li, ol.firstChild);
+    while (ol.children.length > 6) ol.removeChild(ol.lastChild);
   }
 
   // ================================================================== enregistrement d'un tour
@@ -246,9 +265,9 @@
 
   function recordLap(sid, src) {
     var s = byId[sid];
-    if (!s) { flash('err', '<div class="f-name">Carte inconnue</div>'); beep(200, 0.25); return; }
+    if (!s) { ticket('err', { name: 'Carte inconnue', main: '?' }); beep(200, 0.25); return; }
     var sess = activeSession();
-    var name = esc(fullName(s));
+    var name = fullName(s), tag = 'G' + (s.groupe || '?');
     // course en cours pour son groupe (course sélectionnée d'abord, sinon n'importe quelle vague en cours)
     var c = getCourse(sess, curN(), false), w = waveOfGroup(c, s.groupe || '?');
     if (!w || w.end) {
@@ -256,24 +275,24 @@
       if (rw) { c = rw.c; w = rw.w; }
     }
     if (statutOf(sess, sid)) {
-      flash('err', '<div class="f-name">' + name + '</div><div class="f-sub">' + esc(statutText(statutOf(sess, sid), s)) + '</div>', 1100);
+      ticket('err', { tag: tag, name: name, sub: 'Ne court pas aujourd\'hui', main: statutText(statutOf(sess, sid), s) });
       beep(200, 0.25); vibrate([60, 50, 60]); return;
     }
     if (!w || w.end) {
-      flash('err', '<div class="f-name">' + name + '</div><div class="f-sub">Groupe ' + esc(s.groupe) + ' : pas de départ en cours</div>', 1100);
+      ticket('err', { tag: tag, name: name, sub: 'Groupe ' + s.groupe + ' : appuyez sur Départ', main: 'Pas parti' });
       beep(200, 0.25); vibrate([60, 50, 60]); return;
     }
     var T = state.settings.tours, now = Date.now();
     var laps = lapsOf(c, sid);
     if (laps.length >= T) {
       var r0 = result(sess, c.n, sid);
-      flash('dup', '<div class="f-name">' + name + '</div><div class="f-sub">Déjà arrivé · ' + fmt(r0.time) + '</div>', 600);
+      ticket('dup', { tag: tag, name: name, main: 'Arrivé · ' + fmt(r0.time) });
       beep(400, 0.05, 0.08); return;
     }
     var last = laps[laps.length - 1];
     var cd = (src === 'manuel' ? 2 : state.settings.cooldown) * 1000;
     if (last && now - last.t < cd) {
-      flash('dup', '<div class="f-name">' + name + '</div><div class="f-sub">Déjà compté · tour ' + laps.length + '/' + T + '</div>', 500);
+      ticket('dup', { tag: tag, name: name, main: 'Déjà compté' });
       beep(400, 0.05, 0.08); return;
     }
     c.laps.push({ id: uid(), sid: sid, t: now, w: w.id, src: src || 'qr' });
@@ -281,14 +300,14 @@
     var lapTime = now - (last ? last.t : w.start);
     if (nLap >= T) {
       var r = result(sess, c.n, sid), rk = finishRank(sess, c.n, sid);
-      flash('fin', '<div class="f-name">' + name + '</div><div class="f-big">ARRIVÉ · ' + fmt(r.time) + '</div><div class="f-sub">' + placeTxt(rk) + ' du groupe ' + esc(s.groupe) + ' · course ' + c.n + '</div>', 900);
+      ticket('fin', { tag: tag, name: name, sub: 'Arrivée · ' + placeTxt(rk) + ' du groupe', main: fmt(r.time), lap: T, T: T });
       beep(1568, 0.08); setTimeout(function () { beep(2093, 0.14); }, 90); vibrate([40, 40, 80]);
-      $('last-scan').innerHTML = '🏁 ' + name + ' — arrivé en <b>' + fmt(r.time) + '</b> (' + placeTxt(rk) + ')';
+      feed('fin', tag, name, 'Arrivée ' + fmt(r.time) + ' · ' + placeTxt(rk));
       checkWaveDone(c, w);
     } else {
-      flash('ok', '<div class="f-name">' + name + '</div><div class="f-big">Tour ' + nLap + '/' + T + '</div><div class="f-sub">' + fmt(lapTime) + '</div>', 650);
+      ticket('ok', { tag: tag, name: name, sub: 'Tour en ' + fmt(lapTime), main: nLap + '/' + T, lap: nLap, T: T });
       beep(1320, 0.07); vibrate(40);
-      $('last-scan').innerHTML = '✅ ' + name + ' — tour ' + nLap + '/' + T + ' en ' + fmt(lapTime);
+      feed('ok', tag, name, 'Tour ' + nLap + '/' + T + ' · ' + fmt(lapTime));
     }
     save();
     hotRow = sid;
@@ -301,7 +320,7 @@
     var done = all.every(function (s) { return lapsOf(c, s.id).length >= state.settings.tours; });
     if (done) {
       w.end = Date.now();
-      setTimeout(function () { toast('✅ Groupe ' + w.groups.join(', ') + ' : tout le monde est arrivé'); }, 300);
+      setTimeout(function () { toast('Groupe ' + w.groups.join(', ') + ' : tout le monde est arrivé'); }, 300);
       renderCourseCard();
     }
   }
@@ -312,7 +331,7 @@
     var seen = lastSeen[text];
     lastSeen[text] = now;
     if (seen && now - seen < 1500) return; // même carte encore devant la caméra
-    if (text.indexOf(QR_PREFIX) !== 0) { flash('err', '<div class="f-name">QR non reconnu</div>', 600); beep(200, 0.15); return; }
+    if (text.indexOf(QR_PREFIX) !== 0) { ticket('err', { name: 'QR non reconnu', sub: 'Ce n\'est pas une carte élève', main: '?' }); beep(200, 0.15); return; }
     recordLap(text.slice(QR_PREFIX.length), 'qr');
   }
 
@@ -330,7 +349,7 @@
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: this.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
+          video: { facingMode: { ideal: this.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
         });
       } catch (e) { toast('Accès caméra refusé (' + (e && e.name || e) + ')'); return; }
       var v = $('video');
@@ -341,6 +360,10 @@
         var caps = track.getCapabilities ? track.getCapabilities() : {};
         if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
         $('btn-torch').classList.toggle('hidden', !caps.torch);
+        this.caps = caps; this.track = track;
+        this.blurOK = !!(caps.exposureMode && caps.exposureMode.indexOf('manual') >= 0 && caps.exposureTime);
+        $('btn-blur').classList.toggle('hidden', !this.blurOK);
+        if (this.blurOK) await this.setBlur(state.ui.antiflou !== false);
       } catch (e) { /* */ }
       if (!this.detector && 'BarcodeDetector' in window) {
         try {
@@ -360,6 +383,7 @@
       $('scan-placeholder').classList.add('hidden');
       $('btn-cam-stop').classList.remove('hidden');
       $('btn-cam-switch').classList.remove('hidden');
+      $('btn-fixed').classList.remove('hidden');
       this.running = true; this.busy = false;
       this.schedule();
       requestWakeLock();
@@ -372,6 +396,7 @@
       if (!quiet) {
         $('scan-placeholder').classList.remove('hidden');
         $('btn-cam-stop').classList.add('hidden'); $('btn-cam-switch').classList.add('hidden'); $('btn-torch').classList.add('hidden');
+        $('btn-blur').classList.add('hidden'); $('btn-fixed').classList.add('hidden'); setFixed(false);
         $('scan-engine').textContent = '';
       }
     },
@@ -390,7 +415,7 @@
         var now = performance.now();
         if (now - this._ft > 1000) {
           this.fps = this._fc; this._fc = 0; this._ft = now;
-          $('scan-engine').textContent = (this.detector ? 'Scan natif' : (this.worker ? 'Scan jsQR (arrière-plan)' : 'Scan jsQR')) + ' · ' + this.fps + ' analyses/s';
+          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur jsQR') + ' · ' + this.fps + ' images/s';
         }
         try {
           if (this.detector) {
@@ -423,6 +448,22 @@
         if (r && r.data) onCode(r.data);
         this.busy = false;
       }
+    },
+    // Anti-flou : temps de pose court (≈1/500 s) pour lire les QR d'élèves qui courent
+    setBlur: async function (on) {
+      if (!this.blurOK || !this.track) return;
+      var c = this.caps, adv;
+      try {
+        if (on) {
+          var et = Math.max(c.exposureTime.min, Math.min(c.exposureTime.max, 20)); // unités de 100 µs → 2 ms
+          adv = { exposureMode: 'manual', exposureTime: et };
+          if (c.iso && c.iso.max) adv.iso = Math.max(c.iso.min || 0, Math.min(c.iso.max, 1600));
+        } else adv = { exposureMode: 'continuous' };
+        await this.track.applyConstraints({ advanced: [adv] });
+        this.blurOn = on;
+      } catch (e) { this.blurOn = false; }
+      $('btn-blur').textContent = 'Anti-flou : ' + (this.blurOn ? 'activé' : 'désactivé');
+      $('btn-blur').classList.toggle('primary', !!this.blurOn);
     },
     switchCam: function () { this.facing = this.facing === 'environment' ? 'user' : 'environment'; this.start(); },
     toggleTorch: async function () {
@@ -466,7 +507,7 @@
     beep(880, 0.12); setTimeout(function () { beep(1760, 0.3); }, 150); vibrate(200);
     requestWakeLock();
     renderAll();
-    toast('▶ Départ course ' + c.n + ' · groupe ' + sel.join(', '));
+    toast('Départ course ' + c.n + ' · groupe ' + sel.join(', '));
     setTimeout(function () { $('scanner').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
   }
   function stopWave(wid) {
@@ -494,52 +535,69 @@
     var c = getCourse(sess, cur, false);
     var h = '';
     for (var n = 1; n <= N; n++) {
-      var cc = getCourse(sess, n, false), st = '';
+      var cc = getCourse(sess, n, false), st = 'à faire', cls = '';
       if (cc && cc.waves.length) {
         var gs = groups(), done = gs.every(function (g) { return groupState(cc, g) === 'done'; }),
           run = gs.some(function (g) { return groupState(cc, g) === 'run'; });
-        st = run ? ' <span class="dot run"></span>' : (done ? ' ✓' : ' …');
+        st = run ? 'en cours' : (done ? 'terminée' : 'en partie');
+        if (run) cls = ' running';
       }
-      h += '<button data-course="' + n + '"' + (n === cur ? ' class="active"' : '') + '>Course ' + n + st + '</button>';
+      h += '<button data-course="' + n + '" class="' + (n === cur ? 'active' : '') + cls + '">Course ' + n + '<span class="st">' + st + '</span></button>';
     }
     $('course-pick').innerHTML = h;
     var sel = state.ui.sel || [];
     $('group-chips').innerHTML = groups().map(function (g) {
       var gs = groupState(c, g), w = waveOfGroup(c, g);
-      var extra = gs === 'run' ? ' <span class="since" data-since="' + w.start + '"></span>' : (gs === 'done' ? ' ✓' : '');
-      return '<button data-g="' + esc(g) + '" class="chip ' + gs + (sel.indexOf(g) >= 0 ? ' sel' : '') + '">G' + esc(g) + extra + '</button>';
-    }).join('') + '<button data-g="*" class="chip all">Tous</button>';
+      var sm = gs === 'run' ? '<small data-since="' + w.start + '"></small>' : '<small>' + (gs === 'done' ? 'terminé' : 'prêt') + '</small>';
+      return '<button data-g="' + esc(g) + '" class="lane ' + gs + (sel.indexOf(g) >= 0 ? ' sel' : '') + '"><b>G' + esc(g) + '</b>' + sm + '</button>';
+    }).join('') + '<button data-g="*" class="lane all"><b>Tous</b></button>';
     var todo = groups().filter(function (g) { return groupState(c, g) === 'todo'; });
     var startG = sel.length ? sel : todo;
     var btn = $('btn-start');
     var anyRun = groups().some(function (g) { return groupState(c, g) === 'run'; });
-    btn.textContent = startG.length ? '▶ Départ course ' + cur + ' · ' + (startG.length === groups().length ? 'tous les groupes' : 'G' + startG.join(', G'))
-      : (anyRun ? '⏱️ Course ' + cur + ' en cours…' : '✓ Course ' + cur + ' terminée');
+    btn.textContent = startG.length ? 'Départ · ' + (startG.length === groups().length ? 'tous les groupes' : 'G' + startG.join(' G'))
+      : (anyRun ? 'Course ' + cur + ' en cours' : 'Course ' + cur + ' terminée');
     btn.disabled = !startG.length;
     var sub = '';
-    if (!startG.length && !anyRun && cur < N) sub = '<button class="btn orange" data-course="' + (cur + 1) + '">Passer à la course ' + (cur + 1) + ' →</button>';
-    else if (!startG.length && !anyRun && cur === N) sub = '🏁 Séance terminée : imprimez la fiche dans l\'onglet <b>Résultats</b>.';
-    else if (anyRun) sub = 'Touchez un groupe en vert puis Départ pour le faire recommencer.';
+    if (!startG.length && !anyRun && cur < N) sub = '<button class="btn next" data-course="' + (cur + 1) + '">Course ' + (cur + 1) + ' →</button>';
+    else if (!startG.length && !anyRun && cur === N) sub = 'Séance terminée : imprimez la fiche dans l\'onglet <b>Résultats</b>.';
+    else if (anyRun) sub = 'Pour faire recommencer un groupe : touchez-le, puis Départ.';
     $('chrono-sub').innerHTML = sub;
     $('hdr-title').textContent = 'Course · ' + (state.settings.classe || '');
-    $('hdr-sub').textContent = sess ? 'Séance du ' + dFR(sess.date) + ' · course ' + cur + '/' + N : state.settings.tours + ' tours × ' + N + ' courses';
+    $('hdr-sub').textContent = sess ? 'Séance du ' + dFR(sess.date) + ' · ' + state.settings.tours + ' tours × ' + N + ' courses' : state.settings.tours + ' tours × ' + N + ' courses';
     updateChrono();
   }
 
   function updateChrono() {
-    var rw = runningWaves().filter(function (x) { return x.sess === activeSession(); });
-    var el = $('chrono');
-    if (!rw.length) { el.className = 'chrono'; el.textContent = ''; el.style.display = 'none'; }
-    else {
-      el.style.display = '';
+    var sess = activeSession(), cur = curN();
+    var rw = runningWaves().filter(function (x) { return x.sess === sess; });
+    var el = $('chrono'), lb = $('chrono-label'), txt;
+    if (!rw.length) {
+      var c = getCourse(sess, cur, false);
+      var done = c && c.waves.length && groups().every(function (g) { return groupState(c, g) === 'done'; });
+      el.className = 'chrono'; txt = '0:00';
+      lb.textContent = done ? 'Course ' + cur + ' terminée' : 'Course ' + cur + ' · prêt';
+    } else {
       var w = rw.reduce(function (a, b) { return a.w.start > b.w.start ? a : b; });
       el.className = 'chrono running';
-      el.textContent = fmtLive(Date.now() - w.w.start);
+      txt = fmtLive(Date.now() - w.w.start);
+      lb.textContent = 'Course ' + w.c.n + ' · G' + w.w.groups.join(' G') + ' en course';
     }
+    if (el.textContent !== txt) el.textContent = txt;
+    $('hud-chrono').textContent = rw.length ? txt : '';
+    $('hud-course').textContent = 'Course ' + cur;
     var now = Date.now();
     document.querySelectorAll('[data-since]').forEach(function (e) { e.textContent = fmtLive(now - (+e.getAttribute('data-since'))); });
   }
   setInterval(updateChrono, 250);
+
+  function setFixed(on) {
+    document.body.classList.toggle('fixed-mode', on);
+    try {
+      if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    } catch (e) { /* */ }
+  }
 
   function dots(n, T) { var s = ''; for (var i = 0; i < T; i++) s += '<i class="' + (i < n ? 'on' : '') + '"></i>'; return '<span class="dots">' + s + '</span>'; }
 
@@ -572,7 +630,7 @@
     $('journal').innerHTML = laps.length ? laps.slice(0, 200).map(function (l) {
       var s = byId[l.sid], w = waveById(c, l.w);
       return '<div class="journal-item"><span><b>' + (w ? fmt(l.t - w.start) : '') + '</b> · ' + esc(s ? fullName(s) : '?') + (l.src === 'manuel' ? ' <span class="muted small">(manuel)</span>' : '') +
-        '</span><button class="btn small ghost" data-undo="' + l.id + '">✕ annuler</button></div>';
+        '</span><button class="btn small ghost" data-undo="' + l.id + '">Annuler</button></div>';
     }).join('') : '<p class="muted">Aucun passage.</p>';
   }
 
@@ -615,7 +673,7 @@
         '<td><input class="cell" data-edit="prenom" data-id="' + s.id + '" value="' + esc(s.prenom || '') + '"></td>' +
         '<td><input class="cell xs" data-edit="groupe" data-id="' + s.id + '" value="' + esc(s.groupe || '') + '"></td>' +
         '<td><select data-edit="sexe" data-id="' + s.id + '"><option value=""></option><option' + (s.sexe === 'F' ? ' selected' : '') + '>F</option><option' + (s.sexe === 'M' ? ' selected' : '') + '>M</option></select></td>' +
-        '<td><button class="btn small ghost" data-del="' + s.id + '">🗑️</button></td></tr>';
+        '<td><button class="btn small ghost" data-del="' + s.id + '">Supprimer</button></td></tr>';
     });
     $('eleves-table').innerHTML = h + '</tbody></table></div>';
   }
@@ -798,10 +856,10 @@
     $('fiches-list').innerHTML = state.sessions.slice().reverse().map(function (s) {
       var nb = s.courses.filter(function (c) { return c && c.waves.length; }).length;
       return '<div class="card"><div class="row between wrap gap"><div><b>Séance du ' + dJour(s.date).toLowerCase() + ' ' + dFR(s.date) + '</b><div class="muted small">' + nb + ' course(s) sur ' + state.settings.nbCourses + '</div></div>' +
-        '<div class="row gap wrap"><button class="btn blue small" data-fact="remplie" data-s="' + s.id + '">📄 Fiche remplie</button>' +
-        '<button class="btn small" data-fact="csv" data-s="' + s.id + '">⬇️ Excel</button>' +
+        '<div class="row gap wrap"><button class="btn primary small" data-fact="remplie" data-s="' + s.id + '">Fiche remplie</button>' +
+        '<button class="btn small" data-fact="csv" data-s="' + s.id + '">Excel</button>' +
         '<button class="btn small" data-fact="open" data-s="' + s.id + '">Ouvrir</button>' +
-        '<button class="btn small ghost" data-fact="del" data-s="' + s.id + '">🗑️</button></div></div></div>';
+        '<button class="btn small ghost" data-fact="del" data-s="' + s.id + '">Supprimer</button></div></div></div>';
     }).join('');
     var dates = suiviDates();
     var h = '<div class="tbl-wrap"><table class="tbl suivi-ed"><thead><tr><th>Nom et prénom</th>' + dates.map(function (d) { return '<th>' + dFR(d).slice(0, 5) + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -874,6 +932,9 @@
     $('btn-cam-stop').addEventListener('click', function () { Scanner.stop(); });
     $('btn-cam-switch').addEventListener('click', function () { Scanner.switchCam(); });
     $('btn-torch').addEventListener('click', function () { Scanner.toggleTorch(); });
+    $('btn-blur').addEventListener('click', function () { var on = !Scanner.blurOn; state.ui.antiflou = on; save(); Scanner.setBlur(on); });
+    $('btn-fixed').addEventListener('click', function () { setFixed(true); });
+    $('btn-exit-fixed').addEventListener('click', function () { setFixed(false); });
     $('btn-journal').addEventListener('click', function () { $('journal').classList.toggle('hidden'); });
 
     $('live').addEventListener('click', function (e) {

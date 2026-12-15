@@ -3,109 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f6db5">
+  <meta name="theme-color" content="#0d2238">
   <title>Course – CPF</title>
   <link rel="icon" href="img/logo-cpf.png">
+  <link rel="preload" href="fonts/barlowc-800i.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <style id="page-style">@page { size: A4 landscape; margin: 9mm; }</style>
 </head>
 <body>
+  <!-- mot de passe -->
   <div id="lock" class="lock hidden">
     <form id="lock-form" class="lock-box" autocomplete="off">
       <img src="img/logo-cpf.png" alt="CPF">
-      <h2>Course · Accès professeur</h2>
+      <div class="lock-title">Course<span>Accès professeur</span></div>
       <input type="password" id="lock-pw" placeholder="Mot de passe" autocapitalize="off" autocorrect="off">
-      <button class="btn big blue" type="submit">Entrer</button>
+      <button class="btn go" type="submit">Entrer</button>
       <div id="lock-err" class="lock-err"></div>
     </form>
   </div>
+
   <div id="app">
     <header class="topbar">
       <img src="img/logo-cpf.png" alt="CPF – Collège Protestant Français" class="logo">
       <div class="title">
         <strong id="hdr-title">Course</strong>
-        <span id="hdr-sub">Suivi des tours par QR code</span>
+        <span id="hdr-sub"></span>
       </div>
     </header>
 
     <nav class="tabs" id="tabs">
-      <button data-tab="course" class="active">🏃 Course</button>
-      <button data-tab="resultats">⏱️ Résultats</button>
-      <button data-tab="fiches">📄 Fiches</button>
-      <button data-tab="qr">🔳 QR codes</button>
-      <button data-tab="eleves">👥 Élèves</button>
-      <button data-tab="reglages">⚙️</button>
+      <button data-tab="course" class="active">Course</button>
+      <button data-tab="resultats">Résultats</button>
+      <button data-tab="fiches">Fiches</button>
+      <button data-tab="qr">QR codes</button>
+      <button data-tab="eleves">Élèves</button>
+      <button data-tab="reglages">Réglages</button>
     </nav>
 
     <main>
       <!-- ============ COURSE ============ -->
       <section id="tab-course" class="tab active">
         <div class="card warn hidden" id="no-students">
-          <h2>Bienvenue 👋</h2>
+          <h2>Première utilisation</h2>
           <p>Importez le fichier de votre classe (<code>.json</code>) pour charger les élèves, les groupes et le suivi.</p>
-          <label class="btn blue file-btn">⬆️ Importer le fichier de la classe<input type="file" class="import-file" accept=".json" hidden></label>
-          <p class="muted small">Ou ajoutez les élèves à la main dans l'onglet 👥 Élèves.</p>
+          <label class="btn primary file-btn">Importer le fichier de la classe<input type="file" class="import-file" accept=".json" hidden></label>
+          <p class="muted small">Ou ajoutez les élèves à la main dans l'onglet Élèves.</p>
         </div>
 
-        <div class="card session-bar">
-          <select id="session-select" aria-label="Séance"></select>
-          <button id="btn-new-session" class="btn small">+ Séance</button>
+        <div class="board">
+          <div class="board-top">
+            <select id="session-select" aria-label="Séance"></select>
+            <button id="btn-new-session" class="btn ghost-light small">+ Séance</button>
+          </div>
+          <div class="course-pick" id="course-pick"></div>
+          <div class="chrono-wrap">
+            <div class="chrono" id="chrono">0:00</div>
+            <div class="chrono-label" id="chrono-label">Prêt</div>
+          </div>
         </div>
 
         <div class="card">
-          <div class="course-pick" id="course-pick"></div>
-          <div class="muted small" style="margin:10px 0 6px">Groupes qui partent :</div>
-          <div class="chips" id="group-chips"></div>
-          <div class="row gap" style="margin-top:12px">
-            <button id="btn-start" class="btn big green">▶ Départ</button>
-          </div>
-          <div class="chrono" id="chrono">0:00</div>
+          <div class="label-row"><span class="label">Groupes au départ</span><span class="muted small">touchez pour choisir · rien = tous</span></div>
+          <div class="lanes" id="group-chips"></div>
+          <button id="btn-start" class="btn go">Départ</button>
           <div class="chrono-sub" id="chrono-sub"></div>
         </div>
 
-        <div class="card scanner-card">
+        <div class="card scan-card" id="scan-card">
           <div class="scanner" id="scanner">
             <video id="video" playsinline muted></video>
-            <div class="scan-frame"></div>
-            <div class="scan-placeholder" id="scan-placeholder">
-              <button id="btn-cam" class="btn big blue">📷 Activer la caméra</button>
-              <div class="small">Scan continu : passez les cartes devant la caméra, sans rien toucher.</div>
+            <div class="aim"><i></i><i></i><i></i><i></i></div>
+            <div class="hud" id="hud">
+              <span class="hud-course" id="hud-course"></span>
+              <span class="hud-chrono" id="hud-chrono"></span>
+              <button class="hud-exit" id="btn-exit-fixed">Quitter</button>
             </div>
-            <div class="flash" id="flash"></div>
+            <div class="scan-placeholder" id="scan-placeholder">
+              <button id="btn-cam" class="btn primary">Activer la caméra</button>
+              <div class="small">Le scan est continu : les élèves passent devant la caméra en courant, rien à toucher.</div>
+            </div>
+            <div class="tickets" id="tickets"></div>
+            <div class="pulse" id="pulse"></div>
           </div>
-          <div class="row gap wrap scanner-tools">
-            <button id="btn-cam-stop" class="btn small hidden">Arrêter caméra</button>
-            <button id="btn-cam-switch" class="btn small hidden">🔄 Caméra</button>
-            <button id="btn-torch" class="btn small hidden">🔦 Lampe</button>
-            <span class="muted small" id="scan-engine"></span>
+          <div class="scan-tools">
+            <button id="btn-fixed" class="btn small hidden">Plein écran (poste fixe)</button>
+            <button id="btn-blur" class="btn small hidden">Anti-flou : —</button>
+            <button id="btn-torch" class="btn small hidden">Lampe</button>
+            <button id="btn-cam-switch" class="btn small hidden">Changer caméra</button>
+            <button id="btn-cam-stop" class="btn small hidden">Arrêter</button>
+            <span class="engine" id="scan-engine"></span>
           </div>
-          <div class="last-scan" id="last-scan"></div>
+          <ol class="feed" id="feed"></ol>
         </div>
 
         <div class="card">
-          <div class="row between wrap gap">
-            <h2 id="live-title">En direct</h2>
-            <button id="btn-journal" class="btn small">🧾 Journal / annuler</button>
+          <div class="label-row">
+            <span class="label" id="live-title">En direct</span>
+            <button id="btn-journal" class="btn small">Journal / annuler</button>
           </div>
           <div id="live"></div>
           <div id="journal" class="hidden"></div>
         </div>
+
+        <details class="card tips">
+          <summary>Conseils pour scanner les élèves en pleine course</summary>
+          <ul>
+            <li>Téléphone <b>fixe</b> (posé sur un support ou tenu immobile) au niveau de la ligne, à hauteur de poitrine.</li>
+            <li>Les élèves passent à <b>1 m environ</b> de la caméra, carte épinglée bien à plat sur le ventre.</li>
+            <li>Imprimez les cartes en format <b>2 ou 4 par page</b> : plus le QR est grand, plus il est lu de loin et vite.</li>
+            <li>Laissez <b>Anti-flou</b> activé dehors (photo plus nette quand ça bouge). À l'intérieur, si c'est trop sombre, désactivez-le.</li>
+            <li>Utilisez <b>Plein écran (poste fixe)</b> : l'image est plus grande et le chrono reste visible.</li>
+          </ul>
+        </details>
       </section>
 
       <!-- ============ RÉSULTATS ============ -->
       <section id="tab-resultats" class="tab">
         <div class="card">
-          <div class="row between wrap gap">
+          <div class="label-row wrap">
             <h2 id="res-title">Résultats de la séance</h2>
             <div class="row gap wrap">
-              <button class="btn blue small" data-print="remplie">📄 Fiche de la séance</button>
-              <button class="btn orange small" data-print="suivi">📑 Suivi des temps totaux</button>
+              <button class="btn primary small" data-print="remplie">Fiche de la séance</button>
+              <button class="btn accent small" data-print="suivi">Suivi des temps totaux</button>
             </div>
           </div>
           <p class="muted small">Statut : ABS, excusé, dispensé ou disqualifié (ces élèves ne courent pas).
-            Vous pouvez corriger un temps à la main (format <code>1:58</code>) ; videz la case pour revenir au temps scanné.
-            Les cases ✓ montrent le nombre de tours scannés.</p>
-          <input type="search" id="res-filter" placeholder="Rechercher un élève…">
+            Corrigez un temps à la main au format <code>1:58</code> ; videz la case pour revenir au temps scanné.
+            Les carrés indiquent les tours scannés.</p>
+          <input type="search" id="res-filter" placeholder="Rechercher un élève">
           <div id="res-table"></div>
         </div>
       </section>
@@ -115,16 +140,16 @@
         <div class="card">
           <h2>Fiches à imprimer</h2>
           <div class="row gap wrap">
-            <button class="btn" data-print="vierge">📝 Fiche vierge (groupes)</button>
-            <button class="btn orange" data-print="suivi">📑 Suivi des temps totaux</button>
+            <button class="btn" data-print="vierge">Fiche vierge (groupes)</button>
+            <button class="btn accent" data-print="suivi">Suivi des temps totaux</button>
           </div>
           <p class="muted small">Imprimer → « Enregistrer au format PDF » pour obtenir le PDF.</p>
         </div>
         <div id="fiches-list"></div>
         <div class="card">
           <h2>Suivi des temps totaux</h2>
-          <p class="muted small">Les séances faites avec le site se remplissent automatiquement (somme des 3 temps).
-            Vous pouvez écrire dans une case pour la remplacer : <code>6:34</code>, <code>ABS</code>, <code>Excusé ★</code>, <code>Disqualifié (motif)</code>…</p>
+          <p class="muted small">Les séances faites avec le site se remplissent seules (somme des 3 temps).
+            Écrivez dans une case pour la remplacer : <code>6:34</code>, <code>ABS</code>, <code>Excusé ★</code>, <code>Disqualifié (motif)</code>…</p>
           <div id="suivi-table"></div>
         </div>
       </section>
@@ -133,8 +158,8 @@
       <section id="tab-qr" class="tab">
         <div class="card">
           <h2>QR codes des élèves</h2>
-          <p class="muted small">À attacher sur chaque élève (épingle sur le t-shirt). Plus c'est grand, plus le scan est rapide et de loin. Imprimez sans « ajuster à la page » réduit.</p>
-          <div class="row gap wrap">
+          <p class="muted small">À épingler bien à plat sur chaque élève. Plus c'est grand, plus le scan est rapide et de loin. Imprimez à 100 % (sans réduction).</p>
+          <div class="row gap wrap end">
             <label>Format
               <select id="qr-layout">
                 <option value="2">2 par page (dossard, très grand)</option>
@@ -146,7 +171,7 @@
             <label>Groupe
               <select id="qr-group"></select>
             </label>
-            <button id="btn-print-qr" class="btn blue">🖨️ Imprimer / PDF</button>
+            <button id="btn-print-qr" class="btn primary">Imprimer / PDF</button>
           </div>
         </div>
         <div id="qr-preview" class="qr-preview"></div>
@@ -155,9 +180,9 @@
       <!-- ============ ÉLÈVES ============ -->
       <section id="tab-eleves" class="tab">
         <div class="card">
-          <div class="row between wrap gap">
+          <div class="label-row wrap">
             <h2>Élèves (<span id="nb-eleves">0</span>)</h2>
-            <input type="search" id="eleves-filter" placeholder="Rechercher…">
+            <input type="search" id="eleves-filter" placeholder="Rechercher">
           </div>
           <div id="eleves-table"></div>
         </div>
@@ -165,7 +190,7 @@
           <h2>Ajouter des élèves</h2>
           <p class="muted small">Un élève par ligne : <code>Nom ; Prénom ; Groupe ; F/M</code> (séparateur <code>;</code>, tabulation Excel ou <code>,</code>).</p>
           <textarea id="import-text" rows="4" placeholder="Haddad ; Karim ; 3 ; M"></textarea>
-          <button id="btn-import" class="btn blue">Ajouter</button>
+          <button id="btn-import" class="btn primary">Ajouter</button>
         </div>
       </section>
 
@@ -180,19 +205,19 @@
             <label>Délai anti-double scan (s) <input id="set-cooldown" type="number" min="1" step="1"></label>
           </div>
           <label class="check"><input type="checkbox" id="set-sound"> Son et vibration à chaque scan</label>
-          <p class="muted small">Délai anti-double scan : un élève ne peut pas être compté deux fois dans ce délai. Mettez un peu moins que le tour le plus rapide.</p>
+          <p class="muted small">Délai anti-double scan : un élève ne peut pas être recompté dans ce délai. Mettez un peu moins que le tour le plus rapide.</p>
           <label style="margin-top:10px">Dates des séances (colonnes du suivi, une par ligne, jj/mm/aaaa)
             <textarea id="set-dates" rows="5"></textarea>
           </label>
         </div>
         <div class="card">
           <h2>Sauvegarde</h2>
-          <p class="muted small">Tout est enregistré automatiquement sur cet appareil, même sans internet. Exportez une sauvegarde pour passer sur un autre téléphone ou ordinateur.</p>
+          <p class="muted small">Tout est enregistré sur cet appareil, même sans internet. Exportez une sauvegarde pour changer de téléphone.</p>
           <div class="row gap wrap">
-            <button id="btn-export" class="btn">⬇️ Exporter</button>
-            <label class="btn file-btn">⬆️ Importer<input type="file" id="import-backup" class="import-file" accept=".json" hidden></label>
-            <button id="btn-reset" class="btn red">Tout effacer</button>
-            <button id="btn-lock" class="btn">🔒 Verrouiller</button>
+            <button id="btn-export" class="btn">Exporter</button>
+            <label class="btn file-btn">Importer<input type="file" id="import-backup" class="import-file" accept=".json" hidden></label>
+            <button id="btn-lock" class="btn">Verrouiller</button>
+            <button id="btn-reset" class="btn danger">Tout effacer</button>
           </div>
         </div>
       </section>
