@@ -259,13 +259,27 @@
     while (ol.children.length > 6) ol.removeChild(ol.lastChild);
   }
 
+  function titleCase(x) { return String(x || '').toLowerCase().replace(/(^|[\s-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function addFromCard(id, parts) {
+    var n = parseInt(id.replace(/\D/g, ''), 10) || 0;
+    state.students.push({ id: id, groupe: parts[1] || '?', nom: titleCase(parts[2]), prenom: titleCase(parts[3] || ''), sexe: '', ordre: n });
+    if (state.nextId <= n) state.nextId = n + 1;
+    reindex(); save(true);
+    toast('Élève ajouté depuis sa carte : ' + titleCase((parts[3] || '') + ' ' + parts[2]));
+    setTimeout(renderAll, 0);
+  }
+
   // ================================================================== enregistrement d'un tour
   var lastSeen = {};
   var hotRow = null;
 
   function recordLap(sid, src) {
     var s = byId[sid];
-    if (!s) { ticket('err', { name: 'Carte inconnue', main: '?' }); beep(200, 0.25); return; }
+    if (!s) {
+      if (!state.students.length) ticket('err', { name: 'Classe non chargée', sub: 'Importez le fichier de la classe, ou réimprimez les cartes', main: '!' });
+      else ticket('err', { name: 'Carte d\'un autre élève', sub: 'Réimprimez les cartes depuis l\'onglet QR codes', main: '?' });
+      beep(200, 0.25); return;
+    }
     var sess = activeSession();
     var name = fullName(s), tag = 'G' + (s.groupe || '?');
     // course en cours pour son groupe (course sélectionnée d'abord, sinon n'importe quelle vague en cours)
@@ -274,9 +288,17 @@
       var rw = runningWaves().filter(function (x) { return x.sess === sess && x.w.groups.indexOf(s.groupe || '?') >= 0; })[0];
       if (rw) { c = rw.c; w = rw.w; }
     }
+    if (!w || w.end) { // groupe absent d'un départ « toute la classe » (élève ajouté par sa carte) : il le rejoint
+      var aw = runningWaves().filter(function (x) { return x.sess === sess && x.w.all && !waveOfGroup(x.c, s.groupe || '?'); })[0];
+      if (aw) { aw.w.groups.push(s.groupe || '?'); c = aw.c; w = aw.w; }
+    }
     if (statutOf(sess, sid)) {
       ticket('err', { tag: tag, name: name, sub: 'Ne court pas aujourd\'hui', main: statutText(statutOf(sess, sid), s) });
       beep(200, 0.25); vibrate([60, 50, 60]); return;
+    }
+    if ((!w || w.end) && !runningWaves().some(function (x) { return x.sess === sess; })) {
+      ticket('dup', { tag: tag, name: name, main: 'Carte OK · Départ ?' });
+      beep(900, 0.05, 0.08); return;
     }
     if (!w || w.end) {
       ticket('err', { tag: tag, name: name, sub: 'Groupe ' + s.groupe + ' : appuyez sur Départ', main: 'Pas parti' });
@@ -292,7 +314,7 @@
     var last = laps[laps.length - 1];
     var cd = (src === 'manuel' ? 2 : state.settings.cooldown) * 1000;
     if (last && now - last.t < cd) {
-      ticket('dup', { tag: tag, name: name, main: 'Déjà compté' });
+      ticket('dup', { tag: tag, name: name, main: 'Déjà compté · ' + Math.ceil((cd - (now - last.t)) / 1000) + ' s' });
       beep(400, 0.05, 0.08); return;
     }
     c.laps.push({ id: uid(), sid: sid, t: now, w: w.id, src: src || 'qr' });
@@ -332,13 +354,15 @@
     lastSeen[text] = now;
     if (seen && now - seen < 1500) return; // même carte encore devant la caméra
     if (text.indexOf(QR_PREFIX) !== 0) { ticket('err', { name: 'QR non reconnu', sub: 'Ce n\'est pas une carte élève', main: '?' }); beep(200, 0.15); return; }
-    recordLap(text.slice(QR_PREFIX.length), 'qr');
+    var parts = text.slice(QR_PREFIX.length).split(':'), id = parts[0];
+    if (!byId[id] && parts.length >= 3) addFromCard(id, parts);
+    recordLap(id, 'qr');
   }
 
   // ================================================================== scanner
   var Scanner = {
     stream: null, detector: null, running: false, busy: false, facing: 'environment', torchOn: false,
-    worker: null, workerOK: false, canvas: null, ctx: null, _alt: 0, _id: 0, fps: 0, _fc: 0, _ft: 0,
+    pool: null, canvas: null, ctx: null, _alt: 0, _id: 0, fps: 0, _fc: 0, _ft: 0,
 
     start: async function () {
       unlockAudio();
@@ -371,13 +395,17 @@
           if (f.indexOf('qr_code') >= 0) this.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
         } catch (e) { this.detector = null; }
       }
-      if (!this.detector && !this.worker) {
+      if (!this.detector && !this.pool) {
+        var self = this, nW = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1));
+        this.pool = [];
         try {
-          this.worker = new Worker('scan-worker.js');
-          var self = this;
-          this.worker.onmessage = function (e) { self.busy = false; self.workerOK = true; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); };
-          this.worker.onerror = function () { self.worker = null; self.busy = false; };
-        } catch (e) { this.worker = null; }
+          for (var k = 0; k < nW; k++) (function () {
+            var wk = { w: new Worker('scan-worker.js'), busy: false, t: 0 };
+            wk.w.onmessage = function (e) { wk.busy = false; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); };
+            wk.w.onerror = function () { wk.dead = true; wk.busy = false; };
+            self.pool.push(wk);
+          })();
+        } catch (e) { this.pool = []; }
       }
       if (!this.canvas) { this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d', { willReadFrequently: true }); }
       $('scan-placeholder').classList.add('hidden');
@@ -415,7 +443,7 @@
         var now = performance.now();
         if (now - this._ft > 1000) {
           this.fps = this._fc; this._fc = 0; this._ft = now;
-          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur jsQR') + ' · ' + this.fps + ' images/s';
+          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur jsQR ×' + this.livePool().length) + ' · ' + this.fps + ' images/s';
         }
         try {
           if (this.detector) {
@@ -429,25 +457,32 @@
       }
       this.schedule();
     },
-    // alterne image entière réduite (QR proches/grands) et centre net (QR plus loin)
+    livePool: function () { return (this.pool || []).filter(function (w) { return !w.dead; }); },
+    // alterne image entière réduite (QR proches/grands) et centre agrandi (QR plus loin) ;
+    // chaque image part vers un lecteur libre : plusieurs images analysées en même temps
     jsqr: function (v) {
-      var vw = v.videoWidth, vh = v.videoHeight, sx = 0, sy = 0, sw = vw, sh = vh, maxSide = 720;
-      this._alt = (this._alt + 1) % 2;
-      if (this._alt === 1) { sw = Math.round(vw * 0.55); sh = Math.round(vh * 0.55); sx = (vw - sw) >> 1; sy = (vh - sh) >> 1; maxSide = 640; }
+      var vw = v.videoWidth, vh = v.videoHeight, sx = 0, sy = 0, sw = vw, sh = vh, maxSide = 560;
+      this._alt = (this._alt + 1) % 6;
+      if (this._alt % 2 === 1) { sw = Math.round(vw * 0.55); sh = Math.round(vh * 0.55); sx = (vw - sw) >> 1; sy = (vh - sh) >> 1; maxSide = 480; }
       var sc = Math.min(1, maxSide / Math.max(sw, sh)), w = Math.round(sw * sc), h = Math.round(sh * sc);
+      var pool = this.livePool(), free = null, now = performance.now();
+      for (var i = 0; i < pool.length; i++) {
+        if (pool[i].busy && now - pool[i].t > 2000) pool[i].dead = true; // lecteur bloqué
+        else if (!pool[i].busy) { free = pool[i]; break; }
+      }
+      if (pool.length && !free) { this.busy = false; return; } // tous occupés : on saute cette image
       if (this.canvas.width !== w) this.canvas.width = w;
       if (this.canvas.height !== h) this.canvas.height = h;
       this.ctx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
       var img = this.ctx.getImageData(0, 0, w, h);
-      if (this.worker) {
-        this.worker.postMessage({ id: ++this._id, w: w, h: h, buf: img.data.buffer, strips: this._alt === 0 }, [img.data.buffer]);
-        var self = this, id = this._id;
-        setTimeout(function () { if (self._id === id && self.busy && !self.workerOK) { self.worker = null; self.busy = false; } }, 1500);
+      if (free) {
+        free.busy = true; free.t = now;
+        free.w.postMessage({ id: ++this._id, w: w, h: h, buf: img.data.buffer, strips: this._alt === 0 || this._alt === 4 }, [img.data.buffer]);
       } else {
         var r = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
         if (r && r.data) onCode(r.data);
-        this.busy = false;
       }
+      this.busy = false;
     },
     // Anti-flou : temps de pose court (≈1/500 s) pour lire les QR d'élèves qui courent
     setBlur: async function (on) {
@@ -490,8 +525,13 @@
     var sel = (state.ui.sel || []).filter(function (g) { return groups().indexOf(g) >= 0; });
     var sess = ensureSession();
     var c = getCourse(sess, curN(), true);
-    if (!sel.length) sel = groups().filter(function (g) { return groupState(c, g) === 'todo'; });
-    if (!sel.length) { toast('Choisissez le(s) groupe(s) qui partent'); return; }
+    var all = false;
+    if (!sel.length) {
+      sel = groups().filter(function (g) { return groupState(c, g) === 'todo'; });
+      all = sel.length === groups().length; // départ de toute la classe : un élève ajouté en scannant sa carte rejoint la course
+    }
+    if (!groups().length) { all = true; sel = []; if (c.waves.some(function (w) { return !w.end; })) { toast('Course déjà lancée'); return; } }
+    else if (!sel.length) { toast('Choisissez le(s) groupe(s) qui partent'); return; }
     var redo = sel.filter(function (g) { return groupState(c, g) !== 'todo'; });
     if (redo.length && !confirm('Groupe ' + redo.join(', ') + ' : refaire la course ' + c.n + ' ? Les tours déjà scannés de ces élèves seront effacés.')) return;
     if (redo.length) {
@@ -500,14 +540,14 @@
       ids.forEach(function (id) { delete c.manual[id]; });
       c.waves.forEach(function (w) { if (!w.end) { w.groups = w.groups.filter(function (g) { return redo.indexOf(g) < 0; }); } });
     }
-    c.waves.push({ id: uid(), groups: sel, start: Date.now(), end: null });
+    c.waves.push({ id: uid(), groups: sel, all: all, start: Date.now(), end: null });
     state.ui.sel = [];
     lastSeen = {};
     save(true);
     beep(880, 0.12); setTimeout(function () { beep(1760, 0.3); }, 150); vibrate(200);
     requestWakeLock();
     renderAll();
-    toast('Départ course ' + c.n + ' · groupe ' + sel.join(', '));
+    toast('Départ course ' + c.n + (sel.length ? ' · groupe ' + sel.join(', ') : ''));
     setTimeout(function () { $('scanner').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
   }
   function stopWave(wid) {
@@ -553,9 +593,11 @@
     }).join('') + '<button data-g="*" class="lane all"><b>Tous</b></button>';
     var todo = groups().filter(function (g) { return groupState(c, g) === 'todo'; });
     var startG = sel.length ? sel : todo;
+    var noClass = !groups().length, noClassRun = noClass && c && c.waves.some(function (w) { return !w.end; });
+    if (noClass && !noClassRun) startG = ['*'];
     var btn = $('btn-start');
-    var anyRun = groups().some(function (g) { return groupState(c, g) === 'run'; });
-    btn.textContent = startG.length ? 'Départ · ' + (startG.length === groups().length ? 'tous les groupes' : 'G' + startG.join(' G'))
+    var anyRun = groups().some(function (g) { return groupState(c, g) === 'run'; }) || noClassRun;
+    btn.textContent = noClass ? (noClassRun ? 'Course ' + cur + ' en cours' : 'Départ · toute la classe') : startG.length ? 'Départ · ' + (startG.length === groups().length ? 'tous les groupes' : 'G' + startG.join(' G'))
       : (anyRun ? 'Course ' + cur + ' en cours' : 'Course ' + cur + ' terminée');
     btn.disabled = !startG.length;
     var sub = '';
@@ -693,9 +735,16 @@
 
   // ================================================================== QR codes
   var qrCache = {};
+  // Contenu du QR : CPF:E001:1:KOJO:MOHAMAD (id, groupe, nom, prénom) — la carte marche même sans la liste importée.
+  // Majuscules sans accents = mode alphanumérique = QR le plus simple possible (scan rapide).
+  function qrNorm(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').replace(/\s+/g, ' ').trim(); }
+  function qrPayload(s) {
+    var t = QR_PREFIX + s.id + ':' + qrNorm(s.groupe) + ':' + qrNorm(s.nom) + ':' + qrNorm(s.prenom);
+    return t.length > 38 ? t.slice(0, 38) : t; // reste en version 2 (25×25)
+  }
   function qrSvg(text) {
     if (qrCache[text]) return qrCache[text];
-    var qr = window.qrcode(1, 'M'); // version 1 (21×21) : gros modules = scan le plus rapide
+    var qr = window.qrcode(0, 'M');
     try { qr.addData(text, 'Alphanumeric'); qr.make(); } catch (e) { qr = window.qrcode(0, 'M'); qr.addData(text); qr.make(); }
     var n = qr.getModuleCount(), q = 4, size = n + q * 2, d = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) {
@@ -709,7 +758,7 @@
     var sel = $('qr-group'), cur = sel.value;
     sel.innerHTML = '<option value="">Tous les élèves</option>' + groups().map(function (g) { return '<option value="' + esc(g) + '"' + (g === cur ? ' selected' : '') + '>Groupe ' + esc(g) + '</option>'; }).join('');
     $('qr-preview').innerHTML = qrList().map(function (s) {
-      return '<div class="qr-card">' + qrSvg(QR_PREFIX + s.id) + '<div class="n">' + esc(fullName(s)) + '</div><div class="g">Groupe ' + esc(s.groupe) + '</div></div>';
+      return '<div class="qr-card">' + qrSvg(qrPayload(s)) + '<div class="n">' + esc(fullName(s)) + '</div><div class="g">Groupe ' + esc(s.groupe) + '</div></div>';
     }).join('');
   }
   function printQR() {
@@ -717,7 +766,7 @@
     for (var i = 0; i < list.length; i += per) {
       h += '<div class="page"><div class="qr-sheet l' + per + '">';
       list.slice(i, i + per).forEach(function (s) {
-        h += '<div class="qr-cell"><img class="qc-logo" src="img/logo-cpf.png" alt="">' + qrSvg(QR_PREFIX + s.id) +
+        h += '<div class="qr-cell"><img class="qc-logo" src="img/logo-cpf.png" alt="">' + qrSvg(qrPayload(s)) +
           '<div class="qc-name">' + esc(fullName(s)) + '</div><div class="qc-info">Groupe ' + esc(s.groupe) + ' · ' + esc(state.settings.classe) + '</div></div>';
       });
       h += '</div></div>';
