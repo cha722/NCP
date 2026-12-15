@@ -203,3 +203,15 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: .9rem; }
 label.btn.file-btn { display: inline-flex; flex-direction: row; font-size: .95rem; }
 label.btn.file-btn.blue { color: #fff; }
 label.btn.file-btn:not(.blue) { color: var(--text); }
+
+/* ---------- mot de passe ---------- */
+.lock { position: fixed; inset: 0; z-index: 200; background: linear-gradient(160deg, #0f6db5, #0b4f86); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.lock-box { background: #fff; border-radius: 18px; padding: 26px 22px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.lock-box img { height: 54px; margin: 0 auto; }
+.lock-box h2 { margin: 0; color: var(--navy); }
+.lock-box input { font-size: 1.2rem; padding: 13px; text-align: center; }
+.lock-box .btn.big { flex: 0; }
+.lock-err { color: var(--red); font-weight: 700; min-height: 1.2em; }
+.lock.shake .lock-box { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@media print { .lock { display: none !important; } }

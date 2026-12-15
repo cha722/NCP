@@ -992,6 +992,36 @@
     window.addEventListener('beforeunload', function (e) { if (runningWaves().length) { e.preventDefault(); e.returnValue = ''; } });
   }
 
+  // ================================================================== mot de passe (simple verrou d'accès)
+  var PASSWORD = 'CPF4C';                  // à changer ici si besoin (majuscules/minuscules indifférentes)
+  var LOCK_KEY = 'cpfCourse.unlocked';
+  function isUnlocked() { try { return localStorage.getItem(LOCK_KEY) === '1'; } catch (e) { return false; } }
+  function showLock(on) {
+    $('lock').classList.toggle('hidden', !on);
+    $('app').classList.toggle('hidden', on);
+    if (on) setTimeout(function () { $('lock-pw').focus(); }, 50);
+  }
+  $('lock-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('lock-pw').value.trim();
+    if (v.toUpperCase() === PASSWORD.toUpperCase()) {
+      try { localStorage.setItem(LOCK_KEY, '1'); } catch (err) { /* */ }
+      $('lock-pw').value = ''; $('lock-err').textContent = '';
+      showLock(false);
+    } else {
+      $('lock-err').textContent = 'Mot de passe incorrect';
+      var l = $('lock'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake');
+      $('lock-pw').select();
+    }
+  });
+  $('btn-lock').addEventListener('click', function () {
+    if (!confirm('Verrouiller le site sur cet appareil ? (le mot de passe sera redemandé)')) return;
+    Scanner.stop();
+    try { localStorage.removeItem(LOCK_KEY); } catch (e) { /* */ }
+    showLock(true);
+  });
+  showLock(!isUnlocked());
+
   // ================================================================== démarrage
   reindex();
   if (!activeSession()) { var td = sessionByDate(todayISO()); if (td) state.ui.session = td.id; }

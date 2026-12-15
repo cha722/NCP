@@ -10,6 +10,15 @@
   <style id="page-style">@page { size: A4 landscape; margin: 9mm; }</style>
 </head>
 <body>
+  <div id="lock" class="lock hidden">
+    <form id="lock-form" class="lock-box" autocomplete="off">
+      <img src="img/logo-cpf.png" alt="CPF">
+      <h2>Course · Accès professeur</h2>
+      <input type="password" id="lock-pw" placeholder="Mot de passe" autocapitalize="off" autocorrect="off">
+      <button class="btn big blue" type="submit">Entrer</button>
+      <div id="lock-err" class="lock-err"></div>
+    </form>
+  </div>
   <div id="app">
     <header class="topbar">
       <img src="img/logo-cpf.png" alt="CPF – Collège Protestant Français" class="logo">
@@ -183,6 +192,7 @@
             <button id="btn-export" class="btn">⬇️ Exporter</button>
             <label class="btn file-btn">⬆️ Importer<input type="file" id="import-backup" class="import-file" accept=".json" hidden></label>
             <button id="btn-reset" class="btn red">Tout effacer</button>
+            <button id="btn-lock" class="btn">🔒 Verrouiller</button>
           </div>
         </div>
       </section>
