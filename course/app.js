@@ -735,7 +735,7 @@
 
   // ================================================================== QR codes
   var qrCache = {};
-  // Contenu du QR : CPF:E001:1:KOJO:MOHAMAD (id, groupe, nom, prénom) — la carte marche même sans la liste importée.
+  // Contenu du QR : CPF:E001:1:DUPONT:ALEX (id, groupe, nom, prénom) — la carte marche même sans la liste importée.
   // Majuscules sans accents = mode alphanumérique = QR le plus simple possible (scan rapide).
   function qrNorm(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').replace(/\s+/g, ' ').trim(); }
   function qrPayload(s) {
