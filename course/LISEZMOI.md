@@ -3,6 +3,9 @@
 Site 100 % navigateur (fonctionne hors connexion une fois chargé). Format : **3 courses × 4 tours**, temps et place.
 Aucune donnée d'élève n'est dans ce dépôt : la classe se charge depuis un fichier `.json` importé sur l'appareil.
 
+## Mot de passe
+Mot de passe : `CPF4C` (majuscules/minuscules indifférentes). Demandé une fois par appareil ; ⚙️ → 🔒 Verrouiller pour le redemander. Pour le changer : constante `PASSWORD` dans `app.js`.
+
 ## Première fois
 Ouvrir le site → **Importer le fichier de la classe** → imprimer les cartes dans **🔳 QR codes**.
 
