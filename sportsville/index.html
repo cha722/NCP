@@ -243,6 +243,7 @@ section{padding:110px 0}
 .pin.p2 .lbl{background:var(--accent);color:#fff}
 .pin svg{width:34px;height:42px;filter:drop-shadow(0 6px 8px rgba(13,27,58,.25))}
 @media (max-width:900px){.newloc-box{grid-template-columns:1fr}}
+@media (max-width:520px){.loc .tag{display:none}.loc{padding:1rem}}
 
 /* ---------------- BOOK ---------------- */
 .book{background:var(--bg-2)}
@@ -299,7 +300,74 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 .to-top.show{opacity:1;visibility:visible;transform:none}
 .to-top svg{width:20px;height:20px}
 
+/* ===== extra motion ===== */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--brand),var(--accent))}
+/* split headline words */
+.words .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.words .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.words.in .w>span,.hero-in .words .w>span{transform:none}
+/* hero blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;z-index:0;animation:blob 16s ease-in-out infinite alternate;pointer-events:none}
+.blob.b1{width:420px;height:420px;background:color-mix(in srgb,var(--brand) 22%,#fff);right:-80px;top:-60px}
+.blob.b2{width:360px;height:360px;background:color-mix(in srgb,var(--accent) 22%,#fff);left:-120px;bottom:-120px;animation-duration:20s}
+@keyframes blob{to{transform:translate(-60px,50px) scale(1.15)}}
+.hero .wrap{position:relative;z-index:1}
+/* bouncing ball on court */
+.bounce{position:absolute;left:74%;top:46%;width:12%;aspect-ratio:1;transform:translateX(-50%);z-index:2}
+.bounce .bb{width:100%;height:100%;animation:bounce 1.4s cubic-bezier(.5,0,.5,1) infinite alternate}
+.bounce .bb svg{width:100%;height:100%}
+.bounce .shadow{position:absolute;left:50%;top:330%;width:90%;height:18%;border-radius:50%;background:rgba(0,0,0,.25);transform:translateX(-50%);animation:shadow 1.4s cubic-bezier(.5,0,.5,1) infinite alternate}
+@keyframes bounce{0%{transform:translateY(0) scale(1,1)}90%{transform:translateY(230%) scale(1,1)}100%{transform:translateY(240%) scale(1.15,.85)}}
+@keyframes shadow{0%{transform:translateX(-50%) scale(.45);opacity:.25}100%{transform:translateX(-50%) scale(1);opacity:.6}}
+.court-card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);animation:sheen 6s ease-in-out infinite}
+@keyframes sheen{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.parallax{position:absolute;inset:0;pointer-events:none;will-change:transform}
+/* tilt cards */
+.tilt{transform-style:preserve-3d;will-change:transform}
+.tilt.tilting{transition:transform .12s linear,box-shadow .45s var(--ease)!important}
+/* glow follow */
+.sport::before{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c,var(--brand)) 14%,transparent),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.sport:hover::before{opacity:1}
+/* reverse marquee */
+.marquee.rev{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.marquee.rev .marquee-track{animation-direction:reverse;animation-duration:44s}
+.marquee.rev .marquee-group{-webkit-text-stroke:1.2px var(--ink);color:transparent}
+/* button ripple */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.45);animation:ripple .7s ease-out forwards;pointer-events:none;z-index:-1}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+/* heading accent line */
+.h2.in::after{transform:scaleX(1)}
+.section-head .h2::after{content:"";display:block;width:64px;height:5px;border-radius:5px;margin-top:1rem;background:linear-gradient(90deg,var(--brand),var(--accent));transform:scaleX(0);transform-origin:left;transition:transform 1s .3s var(--ease)}
+/* "now open" ribbon */
+.ribbon{position:absolute;top:22px;right:-48px;transform:rotate(35deg);background:var(--accent);color:#fff;font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:.4rem 3.4rem;box-shadow:var(--shadow);z-index:2}
+.ribbon span{display:inline-block;animation:wiggle 2.6s ease-in-out infinite}
+@keyframes wiggle{0%,80%,100%{transform:none}85%{transform:rotate(-6deg) scale(1.08)}90%{transform:rotate(6deg) scale(1.08)}}
+/* confetti on birthday card */
+.ev3 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ev3 .confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:0}
+.ev3:hover .confetti i{animation:confetti 1.6s ease-in infinite}
+@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(340px) rotate(540deg);opacity:0}}
+/* to-top progress ring */
+.to-top .ring-p{position:absolute;inset:-4px;width:58px;height:58px;transform:rotate(-90deg)}
+.to-top .ring-p circle{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:170;stroke-dashoffset:170}
+/* stagger children in grids */
+.reveal.scale{transform:scale(.94)}
+.reveal.scale.in{transform:none}
+.reveal.left{transform:translateX(-40px)}
+.reveal.right{transform:translateX(40px)}
+.reveal.left.in,.reveal.right.in{transform:none}
+/* sport icon idle bob */
+.sport .icon svg{animation:idle 4s ease-in-out infinite}
+.sport:nth-child(2n) .icon svg{animation-delay:-2s}
+@keyframes idle{50%{transform:translateY(-4px) rotate(-6deg)}}
+/* map radar ping on new pin */
+.pin.p2::after{content:"";position:absolute;left:50%;bottom:-6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:3px solid var(--accent);animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
+
 @media (prefers-reduced-motion:reduce){
+  .words .w>span{transform:none}
+  .progress{display:none}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
   .hero h1 .hl path,.court-card .lines .draw{stroke-dashoffset:0}
@@ -307,6 +375,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <!-- Reusable icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -359,10 +428,11 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 
 <!-- HERO -->
 <section class="hero">
+  <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
   <div class="wrap hero-grid">
     <div>
       <a href="#new-location" class="badge h-a"><span>A new SportsVille location is open</span><span class="tag">New</span></a>
-      <h1 class="h-b">Your healthy escape in the <span class="hl">heart of Beirut<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 4 296 12"/></svg></span></h1>
+      <h1 class="h-b words" data-words>Your healthy escape in the <span class="hl">heart of Beirut<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 4 296 12"/></svg></span></h1>
       <p class="lead h-c">SportsVille is a multi-sport club built to take you away from a hectic, weary lifestyle. Football, basketball, volleyball, badminton, handball and table tennis, for every age and every level.</p>
       <div class="hero-cta h-d">
         <a href="#book" class="btn btn-primary">Book a court <svg><use href="#i-arrow"/></svg></a>
@@ -384,11 +454,12 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
           <path class="draw" d="M70 30 A140 140 0 0 0 330 30"/>
           <path class="draw" d="M70 390 A140 140 0 0 1 330 390"/>
         </svg>
+        <div class="bounce"><div class="bb"><svg><use href="#i-handball"/></svg></div><div class="shadow"></div></div>
       </div>
-      <div class="float f1"><svg><use href="#i-basket"/></svg></div>
-      <div class="float f2"><svg><use href="#i-football"/></svg></div>
-      <div class="float f3"><svg><use href="#i-volley"/></svg></div>
-      <div class="float f4"><svg><use href="#i-badminton"/></svg></div>
+      <div class="parallax" data-depth="18"><div class="float f1"><svg><use href="#i-basket"/></svg></div></div>
+      <div class="parallax" data-depth="34"><div class="float f2"><svg><use href="#i-football"/></svg></div></div>
+      <div class="parallax" data-depth="26"><div class="float f3"><svg><use href="#i-volley"/></svg></div></div>
+      <div class="parallax" data-depth="40"><div class="float f4"><svg><use href="#i-badminton"/></svg></div></div>
       <div class="stat-chip"><div class="ic"><svg><use href="#i-trophy"/></svg></div><div><b>6 sports</b><small>under one roof</small></div></div>
     </div>
   </div>
@@ -396,6 +467,13 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 
 <!-- MARQUEE (CSS only, seamless) -->
 <div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-group"><span>Football</span><i></i><span>Basketball</span><i></i><span>Volleyball</span><i></i><span>Badminton</span><i></i><span>Handball</span><i></i><span>Table Tennis</span><i></i><span>Academies</span><i></i><span>Summer Camps</span><i></i><span>Tournaments</span><i></i><span>Birthday Parties</span><i></i></div>
+    <div class="marquee-group"><span>Football</span><i></i><span>Basketball</span><i></i><span>Volleyball</span><i></i><span>Badminton</span><i></i><span>Handball</span><i></i><span>Table Tennis</span><i></i><span>Academies</span><i></i><span>Summer Camps</span><i></i><span>Tournaments</span><i></i><span>Birthday Parties</span><i></i></div>
+  </div>
+</div>
+
+<div class="marquee rev" aria-hidden="true">
   <div class="marquee-track">
     <div class="marquee-group"><span>Football</span><i></i><span>Basketball</span><i></i><span>Volleyball</span><i></i><span>Badminton</span><i></i><span>Handball</span><i></i><span>Table Tennis</span><i></i><span>Academies</span><i></i><span>Summer Camps</span><i></i><span>Tournaments</span><i></i><span>Birthday Parties</span><i></i></div>
     <div class="marquee-group"><span>Football</span><i></i><span>Basketball</span><i></i><span>Volleyball</span><i></i><span>Badminton</span><i></i><span>Handball</span><i></i><span>Table Tennis</span><i></i><span>Academies</span><i></i><span>Summer Camps</span><i></i><span>Tournaments</span><i></i><span>Birthday Parties</span><i></i></div>
@@ -411,10 +489,10 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <p class="lead reveal d2">Located on Berlin Street in Sakyet el Janzeer, Ras Beirut, SportsVille brings indoor courts, a grass football field, certified coaches and a friendly community together in one place. Now we’re growing, with a second SportsVille location.</p>
     </div>
     <div class="stats">
-      <div class="stat reveal d1"><div class="num" data-count="6">6</div><div class="lbl">Sports to play</div></div>
-      <div class="stat reveal d2"><div class="num" data-count="2">2</div><div class="lbl">Youth academies</div></div>
-      <div class="stat reveal d3"><div class="num" data-count="3">3</div><div class="lbl">Kinds of events</div></div>
-      <div class="stat reveal d4"><div class="num" data-count="2">2</div><div class="lbl">Locations</div></div>
+      <div class="stat reveal scale d1"><div class="num" data-count="6">6</div><div class="lbl">Sports to play</div></div>
+      <div class="stat reveal scale d2"><div class="num" data-count="2">2</div><div class="lbl">Youth academies</div></div>
+      <div class="stat reveal scale d3"><div class="num" data-count="3">3</div><div class="lbl">Kinds of events</div></div>
+      <div class="stat reveal scale d4"><div class="num" data-count="2">2</div><div class="lbl">Locations</div></div>
     </div>
   </div>
 </section>
@@ -427,12 +505,12 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <p class="lead reveal d2">Book a court with friends for a casual match, or join a coached session. Whatever your ability, you’re welcome here.</p>
     </div>
     <div class="sport-grid">
-      <article class="sport reveal" style="--c:#16a34a;--c-soft:#e7f7ec"><div class="icon"><svg><use href="#i-football"/></svg></div><h3>Football</h3><p>Grass football field for friendly matches, team training and academy sessions.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
-      <article class="sport reveal d1" style="--c:#ff7a2b;--c-soft:#fff0e6"><div class="icon"><svg><use href="#i-basket"/></svg></div><h3>Basketball</h3><p>Courts for 5-a-side, 6-a-side or full games, with a choice of two floor types.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
-      <article class="sport reveal d2" style="--c:#eab308;--c-soft:#fff8db"><div class="icon"><svg><use href="#i-volley"/></svg></div><h3>Volleyball</h3><p>Regulation-sized indoor courts with shock-absorbing, optimum-friction surfaces.</p><div class="tags"><span>Court rental</span></div></article>
-      <article class="sport reveal" style="--c:#0ea5e9;--c-soft:#e4f5fd"><div class="icon"><svg><use href="#i-badminton"/></svg></div><h3>Badminton</h3><p>Quick rallies and fast footwork. Great for singles or doubles after work.</p><div class="tags"><span>Court rental</span></div></article>
-      <article class="sport reveal d1" style="--c:var(--brand);--c-soft:var(--brand-soft)"><div class="icon"><svg><use href="#i-handball"/></svg></div><h3>Handball</h3><p>Indoor handball courts for teams, schools and friendly games.</p><div class="tags"><span>Court rental</span></div></article>
-      <article class="sport reveal d2" style="--c:#e5383b;--c-soft:#fdeaea"><div class="icon"><svg><use href="#i-tt"/></svg></div><h3>Table Tennis</h3><p>Tables ready for a quick game or a serious practice session.</p><div class="tags"><span>Play anytime</span></div></article>
+      <article class="sport tilt reveal" style="--c:#16a34a;--c-soft:#e7f7ec"><div class="icon"><svg><use href="#i-football"/></svg></div><h3>Football</h3><p>Grass football field for friendly matches, team training and academy sessions.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
+      <article class="sport tilt reveal d1" style="--c:#ff7a2b;--c-soft:#fff0e6"><div class="icon"><svg><use href="#i-basket"/></svg></div><h3>Basketball</h3><p>Courts for 5-a-side, 6-a-side or full games, with a choice of two floor types.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
+      <article class="sport tilt reveal d2" style="--c:#eab308;--c-soft:#fff8db"><div class="icon"><svg><use href="#i-volley"/></svg></div><h3>Volleyball</h3><p>Regulation-sized indoor courts with shock-absorbing, optimum-friction surfaces.</p><div class="tags"><span>Court rental</span></div></article>
+      <article class="sport tilt reveal" style="--c:#0ea5e9;--c-soft:#e4f5fd"><div class="icon"><svg><use href="#i-badminton"/></svg></div><h3>Badminton</h3><p>Quick rallies and fast footwork. Great for singles or doubles after work.</p><div class="tags"><span>Court rental</span></div></article>
+      <article class="sport tilt reveal d1" style="--c:var(--brand);--c-soft:var(--brand-soft)"><div class="icon"><svg><use href="#i-handball"/></svg></div><h3>Handball</h3><p>Indoor handball courts for teams, schools and friendly games.</p><div class="tags"><span>Court rental</span></div></article>
+      <article class="sport tilt reveal d2" style="--c:#e5383b;--c-soft:#fdeaea"><div class="icon"><svg><use href="#i-tt"/></svg></div><h3>Table Tennis</h3><p>Tables ready for a quick game or a serious practice session.</p><div class="tags"><span>Play anytime</span></div></article>
     </div>
   </div>
 </section>
@@ -445,15 +523,15 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <p class="lead reveal d2">Professional surfaces that protect your joints and keep your grip, game after game.</p>
     </div>
     <div class="feat-grid">
-      <div class="feat feat-main reveal">
+      <div class="feat feat-main reveal left">
         <svg class="bg" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><path d="M6 100 H194"/><path d="M100 6 V194"/><path d="M34 32 C70 70 70 130 34 168"/><path d="M166 32 C130 70 130 130 166 168"/></svg>
         <h3>Indoor courts for every format</h3>
         <p>Play 5-a-side, 6-a-side or full games. Our volleyball courts are regulation-sized, and every surface is designed for shock absorption and optimum friction.</p>
       </div>
       <div class="floors">
-        <div class="floor reveal d1"><div class="sw" style="background:repeating-linear-gradient(45deg,#2b8a57 0 8px,#2f9960 8px 16px)"></div><div><h4>Omnisport flooring</h4><p>A simulated outdoor surface with excellent shock absorption and optimum friction.</p></div></div>
-        <div class="floor reveal d2"><div class="sw" style="background:repeating-linear-gradient(90deg,#d79a5c 0 12px,#c88a4c 12px 14px)"></div><div><h4>Pro bi-power floor</h4><p>A modified professional floor for players who want a true indoor-arena feel.</p></div></div>
-        <div class="floor reveal d3"><div class="sw" style="background:linear-gradient(135deg,#4caf50,#2e7d32)"></div><div><h4>Grass football field</h4><p>A football field for matches, training sessions and academy players.</p></div></div>
+        <div class="floor reveal right d1"><div class="sw" style="background:repeating-linear-gradient(45deg,#2b8a57 0 8px,#2f9960 8px 16px)"></div><div><h4>Omnisport flooring</h4><p>A simulated outdoor surface with excellent shock absorption and optimum friction.</p></div></div>
+        <div class="floor reveal right d2"><div class="sw" style="background:repeating-linear-gradient(90deg,#d79a5c 0 12px,#c88a4c 12px 14px)"></div><div><h4>Pro bi-power floor</h4><p>A modified professional floor for players who want a true indoor-arena feel.</p></div></div>
+        <div class="floor reveal right d3"><div class="sw" style="background:linear-gradient(135deg,#4caf50,#2e7d32)"></div><div><h4>Grass football field</h4><p>A football field for matches, training sessions and academy players.</p></div></div>
       </div>
     </div>
   </div>
@@ -467,13 +545,13 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <p class="lead reveal d2">Structured programs led by certified, experienced coaches, plus events that make every season memorable.</p>
     </div>
     <div class="prog-grid">
-      <article class="prog reveal">
+      <article class="prog tilt reveal">
         <div class="top"><span class="pill">Youth &amp; developing players</span><svg class="big-ic"><use href="#i-football"/></svg></div>
         <h3>Football Academy</h3>
         <p>For young and developing players who want to grow in technique, game sense and confidence.</p>
         <ul><li><svg><use href="#i-check"/></svg>Ball mastery &amp; technique</li><li><svg><use href="#i-check"/></svg>Small-sided tactical games</li><li><svg><use href="#i-check"/></svg>Teamwork &amp; discipline</li></ul>
       </article>
-      <article class="prog reveal d1">
+      <article class="prog tilt reveal d1">
         <div class="top"><span class="pill">Structured training</span><svg class="big-ic"><use href="#i-basket"/></svg></div>
         <h3>Basketball Academy</h3>
         <p>Structured training programs that build strong fundamentals and real game intelligence.</p>
@@ -483,7 +561,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
     <div class="events">
       <article class="event ev1 reveal"><span class="circle"></span><span class="emoji">☀️</span><div><h3>Summer Camps</h3><p>Football, basketball, volleyball and badminton, run by certified trainers with long experience of organizing summer camps.</p></div></article>
       <article class="event ev2 reveal d1"><span class="circle"></span><span class="emoji">🏆</span><div><h3>Tournaments</h3><p>Compete, meet new teams and play for the trophy. Follow us on Instagram for the next tournament dates.</p></div></article>
-      <article class="event ev3 reveal d2"><span class="circle"></span><span class="emoji">🎉</span><div><h3>Birthday Parties</h3><p>Basketball or football themed parties for active kids, with mini-training sessions or full games, food and entertainment, plus outdoor fun in the garden area in summer.</p></div></article>
+      <article class="event ev3 reveal d2"><span class="circle"></span><span class="confetti" aria-hidden="true"><i style="left:10%;background:#ff6b1a;animation-delay:0s"></i><i style="left:25%;background:#1450d8;animation-delay:0.3s"></i><i style="left:40%;background:#ffd23f;animation-delay:0.6s"></i><i style="left:55%;background:#16a34a;animation-delay:0.15s"></i><i style="left:70%;background:#e5383b;animation-delay:0.45s"></i><i style="left:85%;background:#1450d8;animation-delay:0.75s"></i><i style="left:18%;background:#ffd23f;animation-delay:0.9s"></i><i style="left:62%;background:#ff6b1a;animation-delay:1.05s"></i></span><span class="emoji">🎉</span><div><h3>Birthday Parties</h3><p>Basketball or football themed parties for active kids, with mini-training sessions or full games, food and entertainment, plus outdoor fun in the garden area in summer.</p></div></article>
     </div>
   </div>
 </section>
@@ -492,6 +570,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 <section id="new-location">
   <div class="wrap">
     <div class="newloc-box">
+      <div class="ribbon"><span>Now open</span></div>
       <div>
         <span class="eyebrow reveal">Just opened</span>
         <h2 class="h2 reveal d1">One club. <span class="c-accent">Two homes.</span></h2>
@@ -501,7 +580,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
           <div class="loc reveal d3"><span class="n">01</span><div><h4>SportsVille · Ras Beirut</h4><span>Berlin St., Sakyet el Janzeer, Beirut</span></div><span class="tag og">Original</span></div>
         </div>
       </div>
-      <div class="mapart reveal d2" aria-hidden="true">
+      <div class="mapart reveal scale d2" aria-hidden="true">
         <svg class="m" viewBox="0 0 400 400">
           <rect x="0" y="0" width="400" height="400" fill="#f1f4fa"/>
           <path d="M0 300 C80 260 140 300 200 250 S320 160 400 150 V400 H0Z" fill="#dce8fb"/>
@@ -520,7 +599,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 <!-- BOOK -->
 <section class="book" id="book">
   <div class="wrap book-grid">
-    <div class="book-main reveal">
+    <div class="book-main reveal left">
       <span class="ring"></span>
       <span class="eyebrow">Reservations</span>
       <h2 class="h2">Book your court in minutes.</h2>
@@ -585,7 +664,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
   </div>
 </footer>
 
-<a href="#top" class="to-top" id="toTop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+<a href="#top" class="to-top" id="toTop" aria-label="Back to top"><svg class="ring-p" viewBox="0 0 58 58"><circle id="ringP" cx="29" cy="29" r="27"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 
 <script>
 (() => {
@@ -629,6 +708,66 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
+
+  // Split headings into words for a staggered reveal
+  document.querySelectorAll('[data-words], .section-head .h2, .newloc-box .h2, .book-main .h2').forEach(el => {
+    el.classList.add('words');
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+          const w = document.createElement('span'); w.className = 'w';
+          const i = document.createElement('span'); i.textContent = part; w.appendChild(i); frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.tagName !== 'svg') walk(n);
+    });
+    walk(el);
+    el.querySelectorAll('.w>span').forEach((s, i) => s.style.transitionDelay = (0.15 + i * 0.06) + 's');
+    if (!el.hasAttribute('data-words')) { el.classList.remove('reveal'); el.style.opacity = 1; io.observe(el); }
+  });
+
+  // Scroll progress bar + back-to-top ring
+  const bar = document.getElementById('progress'), ringP = document.getElementById('ringP');
+  const prog = () => {
+    const max = document.documentElement.scrollHeight - innerHeight, k = max > 0 ? scrollY / max : 0;
+    bar.style.transform = `scaleX(${k})`; ringP.style.strokeDashoffset = 170 * (1 - k);
+  };
+  addEventListener('scroll', () => requestAnimationFrame(prog), { passive: true }); prog();
+
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (fine && !reduce) {
+    // Hero parallax (eased)
+    const layers = [...document.querySelectorAll('.parallax')];
+    let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
+    const hero = document.querySelector('.hero');
+    hero.addEventListener('mousemove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; if (!running) { running = true; requestAnimationFrame(step); } });
+    function step() {
+      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+      layers.forEach(l => { const d = +l.dataset.depth; l.style.transform = `translate3d(${cx * d}px,${cy * d}px,0)`; });
+      if (Math.abs(tx - cx) > .001 || Math.abs(ty - cy) > .001) requestAnimationFrame(step); else running = false;
+    }
+    // Card tilt + glow
+    document.querySelectorAll('.tilt').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        if (!card.classList.contains('in')) return;
+        const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.classList.add('tilting');
+        card.style.transform = `perspective(900px) rotateX(${(.5 - py) * 7}deg) rotateY(${(px - .5) * 7}deg) translateY(-6px)`;
+        card.style.setProperty('--mx', px * 100 + '%'); card.style.setProperty('--my', py * 100 + '%');
+      });
+      card.addEventListener('mouseleave', () => { card.classList.remove('tilting'); card.style.transform = ''; });
+    });
+  }
+
+  // Button ripple
+  document.querySelectorAll('.btn').forEach(b => b.addEventListener('pointerdown', e => {
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span');
+    s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(s); setTimeout(() => s.remove(), 700);
+  }));
 
   // Mobile drawer
   const burger = document.getElementById('burger'), drawer = document.getElementById('drawer');
