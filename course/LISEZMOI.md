@@ -16,6 +16,15 @@ Ouvrir le site → **Importer le fichier de la classe** → imprimer les cartes 
    Plusieurs élèves qui arrivent ensemble sont lus dans la même image.
 3. Quand tout le groupe est arrivé → **Passer à la course 2**, puis 3.
 
+## Lecture des élèves qui courent
+- Lecteur ZXing (WebAssembly) en arrière-plan, plusieurs cœurs, **chaque image** de la caméra est lue.
+- **Anti-flou logiciel** : si une image est floue (élève qui passe vite), elle est « défloutée »
+  (déconvolution du flou de déplacement) puis relue. Testé : carte qui traverse tout l'écran en 0,25 s,
+  flou de 23 à 39 px → 6 passages lus sur 6 (avant : 0).
+- **Anti-flou caméra** (Android) : temps de pose court, bouton dans les outils.
+- Cartes **1 par page (géant)** : les plus rapides à lire, de plus loin.
+- Conseil : téléphone fixe à 1–2 m, sur le côté de la ligne, carte tenue face à la caméra.
+
 ## Après la séance
 - **Résultats** : statut (ABS, Excusé, Excusé ★, Dispensé, Disqualifié + note), correction d'un temps.
 - **Fiche de la séance** : fiche des groupes remplie (✓ des tours, temps, place).

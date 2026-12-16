@@ -296,6 +296,7 @@ details.tips ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; }
 
 /* cartes QR */
 .qr-sheet { display: grid; width: 190mm; height: 276mm; }
+.qr-sheet.l1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 .qr-sheet.l2 { grid-template-columns: 1fr; grid-template-rows: repeat(2, 1fr); }
 .qr-sheet.l4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .qr-sheet.l6 { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
@@ -305,6 +306,7 @@ details.tips ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; }
 .qr-cell svg { display: block; }
 .qr-cell .qc-name { font-weight: 800; margin-top: 2mm; line-height: 1.1; }
 .qr-cell .qc-info { color: #333; margin-top: 1mm; }
+.qr-sheet.l1 svg { width: 180mm; height: 180mm; } .qr-sheet.l1 .qc-name { font-size: 40pt; } .qr-sheet.l1 .qc-info { font-size: 20pt; } .qr-sheet.l1 .qc-logo { height: 18mm; }
 .qr-sheet.l2 svg { width: 105mm; height: 105mm; } .qr-sheet.l2 .qc-name { font-size: 24pt; } .qr-sheet.l2 .qc-info { font-size: 14pt; }
 .qr-sheet.l4 svg { width: 78mm; height: 78mm; } .qr-sheet.l4 .qc-name { font-size: 16pt; } .qr-sheet.l4 .qc-info { font-size: 11pt; }
 .qr-sheet.l6 svg { width: 56mm; height: 56mm; } .qr-sheet.l6 .qc-name { font-size: 13pt; } .qr-sheet.l6 .qc-info { font-size: 10pt; }

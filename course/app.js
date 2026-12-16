@@ -364,7 +364,7 @@
   // ================================================================== scanner
   var Scanner = {
     stream: null, detector: null, running: false, busy: false, facing: 'environment', torchOn: false,
-    pool: null, canvas: null, ctx: null, _alt: 0, _id: 0, fps: 0, _fc: 0, _ft: 0,
+    pool: null, canvas: null, ctx: null, _alt: 0, _id: 0, _calm: 0, fps: 0, _fc: 0, _ft: 0,
 
     start: async function () {
       unlockAudio();
@@ -406,7 +406,7 @@
             var wk = { w: new Worker('scan-worker.js'), busy: false, t: 0 };
             wk.w.onmessage = function (e) {
               if (e.data.ready) { if (e.data.ready === 'zxing') self.engine = 'ZXing'; return; }
-              wk.busy = false; self._fc++; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); self.pump(); };
+              wk.busy = false; self._fc++; if (e.data.fx) self._fx = (self._fx || 0) + 1; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); self.pump(); };
             wk.w.onerror = function () { wk.dead = true; wk.busy = false; };
             self.pool.push(wk);
           })();
@@ -450,7 +450,11 @@
         var now = performance.now();
         if (now - this._ft > 1000) {
           this.fps = this._fc; this._fc = 0; this._ft = now;
-          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur ' + (this.engine || 'jsQR') + ' ×' + Math.max(1, this.livePool().length)) + ' · ' + this.fps + ' images/s analysées';
+          // anti-flou adaptatif : autant de passes « défloutage » que le téléphone peut suivre sans perdre d'image
+          if (this._drop > 0) { this.deb = Math.max(1, (this.deb || 2) - 1); this._calm = 0; }
+          else if (this._idle > 10 && ++this._calm >= 2) { this.deb = Math.min(4, (this.deb || 2) + 1); this._calm = 0; }
+          this._drop = 0; this._idle = 0;
+          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur ' + (this.engine || 'jsQR') + ' ×' + Math.max(1, this.livePool().length)) + ' · ' + this.fps + ' images/s analysées' + (this.engine === 'ZXing' ? ' · anti-flou ×' + (this.deb || 2) : '');
         }
         try {
           if (this.detector) {
@@ -466,7 +470,8 @@
     },
     push: function (item) {
       this.queue.push(item);
-      while (this.queue.length > 6) { var old = this.queue.shift(); if (old && old.close) old.close(); }
+      while (this.queue.length > 6) { var old = this.queue.shift(); this._drop = (this._drop || 0) + 1; if (old && old.close) old.close(); }
+      if (this.queue.length === 1 && this.livePool().some(function (w) { return !w.busy; })) this._idle = (this._idle || 0) + 1;
       this.pump();
     },
     pump: function () {
@@ -492,7 +497,7 @@
         if (wk.busy) continue;
         var f = this.queue.shift();
         wk.busy = true; wk.t = now;
-        wk.w.postMessage({ id: ++this._id, w: f.w, h: f.h, buf: f.data.buffer, strips: f.strips }, [f.data.buffer]);
+        wk.w.postMessage({ id: ++this._id, w: f.w, h: f.h, buf: f.data.buffer, strips: f.strips, deblur: this.engine === 'ZXing' ? (this.deb || 2) : 0, k: this._id }, [f.data.buffer]);
       }
     },
     livePool: function () { return (this.pool || []).filter(function (w) { return !w.dead; }); },
