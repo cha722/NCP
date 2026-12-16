@@ -391,7 +391,8 @@
         $('btn-blur').classList.toggle('hidden', !this.blurOK);
         if (this.blurOK) await this.setBlur(state.ui.antiflou !== false);
       } catch (e) { /* */ }
-      if (!this.detector && 'BarcodeDetector' in window) {
+      // ZXing en arrière-plan d'abord (rapide, testé) ; lecteur natif du téléphone seulement sans Web Workers
+      if (!this.detector && !window.Worker && 'BarcodeDetector' in window) {
         try {
           var f = await window.BarcodeDetector.getSupportedFormats();
           if (f.indexOf('qr_code') >= 0) this.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
@@ -403,7 +404,9 @@
         try {
           for (var k = 0; k < nW; k++) (function () {
             var wk = { w: new Worker('scan-worker.js'), busy: false, t: 0 };
-            wk.w.onmessage = function (e) { wk.busy = false; self._fc++; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); self.pump(); };
+            wk.w.onmessage = function (e) {
+              if (e.data.ready) { if (e.data.ready === 'zxing') self.engine = 'ZXing'; return; }
+              wk.busy = false; self._fc++; for (var i = 0; i < e.data.codes.length; i++) onCode(e.data.codes[i]); self.pump(); };
             wk.w.onerror = function () { wk.dead = true; wk.busy = false; };
             self.pool.push(wk);
           })();
@@ -447,7 +450,7 @@
         var now = performance.now();
         if (now - this._ft > 1000) {
           this.fps = this._fc; this._fc = 0; this._ft = now;
-          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur jsQR ×' + Math.max(1, this.livePool().length)) + ' · ' + this.fps + ' images/s analysées';
+          $('scan-engine').textContent = (this.detector ? 'Lecteur natif' : 'Lecteur ' + (this.engine || 'jsQR') + ' ×' + Math.max(1, this.livePool().length)) + ' · ' + this.fps + ' images/s analysées';
         }
         try {
           if (this.detector) {
@@ -496,7 +499,8 @@
     // image entière en haute résolution (960 px : en dessous, un QR flou n'est plus lisible) ;
     // une image sur 4 : recherche de plusieurs QR (élèves qui arrivent ensemble)
     grab: function (v) {
-      var vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 960 / Math.max(vw, vh)), w = Math.round(vw * sc), h = Math.round(vh * sc);
+      var maxS = this.engine === 'ZXing' ? 1280 : 960; // ZXing est assez rapide pour la pleine résolution
+      var vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, maxS / Math.max(vw, vh)), w = Math.round(vw * sc), h = Math.round(vh * sc);
       if (this.canvas.width !== w) this.canvas.width = w;
       if (this.canvas.height !== h) this.canvas.height = h;
       this.ctx.drawImage(v, 0, 0, w, h);
