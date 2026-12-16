@@ -62,6 +62,13 @@ section{padding:110px 0}
 .btn-light{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .btn-light:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-2px)}
 .btn-white{background:#fff;color:var(--brand)}
+.btn svg.wa{width:20px;height:20px}
+.btn:hover svg.wa{transform:scale(1.12) rotate(-8deg)}
+.btn-wa{background:#25d366;color:#fff;box-shadow:0 8px 20px rgba(37,211,102,.35)}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(37,211,102,.45)}
+.contact-card a.wa-link{display:inline-flex;align-items:center;gap:.5rem;margin-top:.9rem;font-family:var(--body);font-size:.95rem;font-weight:700;color:#128c4a;background:#e8f9ef;padding:.55rem 1rem;border-radius:999px}
+.contact-card a.wa-link:hover{color:#fff;background:#25d366}
+.contact-card a.wa-link svg{width:18px;height:18px}
 .btn-white:hover{transform:translateY(-2px)}
 
 /* reveal (smooth, one-time) */
@@ -407,6 +414,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-fb" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z" fill="currentColor"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
@@ -422,13 +430,13 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <a href="#new-location">New Location<span class="new-dot"></span></a>
       <a href="#contact">Contact</a>
     </nav>
-    <a href="#book" class="btn btn-primary nav-cta">Book a court <svg><use href="#i-arrow"/></svg></a>
+    <a href="https://wa.me/96171588733?text=Hi%20SportsVille!%20I%27d%20like%20to%20book%20a%20court." target="_blank" rel="noopener" class="btn btn-primary nav-cta"><svg class="wa"><use href="#i-wa"/></svg>Book a court</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   </div>
 </header>
 <nav class="drawer" id="drawer" aria-label="Mobile">
   <a href="#about">About</a><a href="#sports">Sports</a><a href="#programs">Academies &amp; Events</a><a href="#new-location">New Location</a><a href="#contact">Contact</a>
-  <a href="#book" class="btn btn-primary">Book a court <svg><use href="#i-arrow"/></svg></a>
+  <a href="https://wa.me/96171588733?text=Hi%20SportsVille!%20I%27d%20like%20to%20book%20a%20court." target="_blank" rel="noopener" class="btn btn-primary"><svg class="wa"><use href="#i-wa"/></svg>Book a court</a>
 </nav>
 
 <main id="top">
@@ -443,7 +451,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <p class="tagline h-c">Home Court Advantage</p>
       <p class="lead h-c">SportsVille is a multi-sport club built to take you away from a hectic, weary lifestyle. Football, basketball, volleyball, badminton, handball and table tennis, for every age and every level.</p>
       <div class="hero-cta h-d">
-        <a href="#book" class="btn btn-primary">Book a court <svg><use href="#i-arrow"/></svg></a>
+        <a href="https://wa.me/96171588733?text=Hi%20SportsVille!%20I%27d%20like%20to%20book%20a%20court." target="_blank" rel="noopener" class="btn btn-primary"><svg class="wa"><use href="#i-wa"/></svg>Book a court</a>
         <a href="#programs" class="btn btn-light">Explore academies</a>
       </div>
       <div class="hero-meta h-e">
@@ -612,19 +620,19 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <span class="ring"></span>
       <span class="eyebrow">Reservations</span>
       <h2 class="h2">Book your court in minutes.</h2>
-      <p>Reserve online, call us, or send an email. Tell us your sport, the day and time, and how many players are coming.</p>
+      <p>Message us on WhatsApp, call, or send an email. Tell us your sport, the day and time, and how many players are coming.</p>
       <div class="steps">
         <div class="step"><b>01</b><span>Choose your sport</span></div>
         <div class="step"><b>02</b><span>Pick a day &amp; time</span></div>
         <div class="step"><b>03</b><span>Show up &amp; play</span></div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:.8rem;position:relative">
-        <a href="https://openresa.com/club/Sportsville" target="_blank" rel="noopener" class="btn btn-accent">Book online <svg><use href="#i-arrow"/></svg></a>
+        <a href="https://wa.me/96171588733?text=Hi%20SportsVille!%20I%27d%20like%20to%20book%20a%20court." target="_blank" rel="noopener" class="btn btn-wa"><svg class="wa"><use href="#i-wa"/></svg>Book on WhatsApp</a>
         <a href="tel:+9611781481" class="btn btn-white">Call +961 1 781 481</a>
       </div>
     </div>
     <div class="book-side">
-      <div class="contact-card reveal d1"><h4>Phone</h4><a href="tel:+9611781481">+961 1 781 481</a><a href="tel:+9611781581">+961 1 781 581</a><a href="tel:+96171588733">+961 71 588 733</a></div>
+      <div class="contact-card reveal d1"><h4>Phone</h4><a href="tel:+9611781481">+961 1 781 481</a><a href="tel:+9611781581">+961 1 781 581</a><a href="tel:+96171588733">+961 71 588 733</a><a href="https://wa.me/96171588733?text=Hi%20SportsVille!%20I%27d%20like%20to%20book%20a%20court." target="_blank" rel="noopener" class="wa-link"><svg class="wa"><use href="#i-wa"/></svg>WhatsApp us</a></div>
       <div class="contact-card reveal d2"><h4>Email</h4><a href="mailto:reservation@sportsville.me">reservation@sportsville.me</a><span class="small">For reservations, events and parties</span></div>
     </div>
   </div>
@@ -667,7 +675,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       </div>
       <div><h5>Sports</h5><ul><li><a href="#sports">Football</a></li><li><a href="#sports">Basketball</a></li><li><a href="#sports">Volleyball</a></li><li><a href="#sports">Badminton</a></li><li><a href="#sports">Handball</a></li><li><a href="#sports">Table Tennis</a></li></ul></div>
       <div><h5>Programs</h5><ul><li><a href="#programs">Football Academy</a></li><li><a href="#programs">Basketball Academy</a></li><li><a href="#programs">Summer Camps</a></li><li><a href="#programs">Tournaments</a></li><li><a href="#programs">Birthday Parties</a></li></ul></div>
-      <div><h5>Visit</h5><ul><li><a href="#contact">Berlin St., Sakyet el Janzeer</a></li><li><a href="#new-location">New location</a></li><li><a href="https://openresa.com/club/Sportsville" target="_blank" rel="noopener">Book online</a></li><li><a href="tel:+9611781481">+961 1 781 481</a></li></ul></div>
+      <div><h5>Visit</h5><ul><li><a href="#contact">Berlin St., Sakyet el Janzeer</a></li><li><a href="#new-location">New location</a></li><li><a href="https://wa.me/96171588733?text=Hi%20SportsVille!%20I%27d%20like%20to%20book%20a%20court." target="_blank" rel="noopener">Book on WhatsApp</a></li><li><a href="tel:+9611781481">+961 1 781 481</a></li></ul></div>
     </div>
     <div class="foot-bottom"><span>© <span id="yr"></span> SportsVille · Beirut, Lebanon</span><span>Home Court Advantage</span></div>
   </div>
