@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SportsVille | Multi-sport club in the heart of Beirut</title>
 <meta name="description" content="SportsVille, Berlin Street, Sakyet el Janzeer, Beirut. Football, basketball, volleyball, badminton, handball and table tennis. Academies, summer camps, tournaments and birthday parties. Now with a new location.">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231450d8'/%3E%3Cpath d='M19 19 L32 46 L45 19' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d49a6">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta property="og:image" content="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,19 +17,20 @@
    BRAND COLORS: change these two values to match the SportsVille logo.
    ===================================================================== */
 :root{
-  --brand:#1450d8;      /* main logo color  */
-  --accent:#ff6b1a;     /* second logo color */
+  --brand:#1d49a6;      /* royal blue (Instagram icon) */
+  --accent:#58acdc;     /* sky blue ("Sports")         */
+  --navy:#101c58;       /* deep navy ("Ville")         */
 
   --brand-soft:color-mix(in srgb,var(--brand) 9%,#fff);
   --accent-soft:color-mix(in srgb,var(--accent) 11%,#fff);
-  --ink:#0d1b3a; --text:#33405c; --muted:#6b7590;
+  --ink:#101c58; --text:#33405c; --muted:#6b7590;
   --bg:#ffffff; --bg-2:#f5f7fb; --line:#e5e9f2;
   --head:'Archivo', system-ui, sans-serif;
   --body:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --radius:24px;
-  --shadow:0 1px 2px rgba(13,27,58,.04),0 8px 24px rgba(13,27,58,.06);
-  --shadow-lg:0 2px 4px rgba(13,27,58,.04),0 24px 60px rgba(13,27,58,.12);
+  --shadow:0 1px 2px rgba(16,28,88,.04),0 8px 24px rgba(16,28,88,.06);
+  --shadow-lg:0 2px 4px rgba(16,28,88,.04),0 24px 60px rgba(16,28,88,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
@@ -54,7 +57,7 @@ section{padding:110px 0}
 .btn:hover svg{transform:translateX(3px)}
 .btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--brand) 30%,transparent)}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px color-mix(in srgb,var(--brand) 38%,transparent)}
-.btn-accent{background:var(--accent);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn-accent{background:var(--accent);color:var(--navy);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
 .btn-accent:hover{transform:translateY(-2px)}
 .btn-light{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .btn-light:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-2px)}
@@ -68,11 +71,12 @@ section{padding:110px 0}
 
 /* ---------------- NAV ---------------- */
 .nav{position:fixed;inset:0 0 auto;z-index:50;height:76px;display:flex;align-items:center;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
-.nav.scrolled{border-color:var(--line);box-shadow:0 6px 24px rgba(13,27,58,.06)}
+.nav.scrolled{border-color:var(--line);box-shadow:0 6px 24px rgba(16,28,88,.06)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
 .logo{display:flex;align-items:center;gap:.65rem}
-.logo svg{width:42px;height:42px;transition:transform .6s var(--ease)}
-.logo:hover svg{transform:rotate(-12deg) scale(1.05)}
+.logo img{height:56px;width:auto;transition:transform .5s var(--ease)}
+.logo:hover img{transform:scale(1.04)}
+@media (max-width:520px){.logo img{height:42px}}
 .logo-text{font-family:var(--head);font-weight:900;font-size:1.4rem;letter-spacing:-.02em;color:var(--ink);line-height:1}
 .logo-text span{color:var(--brand)}
 .menu{display:flex;gap:2rem;font-weight:500;font-size:.95rem}
@@ -98,13 +102,14 @@ section{padding:110px 0}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:4rem;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:.6rem;padding:.4rem .5rem .4rem .9rem;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;color:var(--ink);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s}
 .badge:hover{transform:translateY(-2px);border-color:var(--accent)}
-.badge .tag{background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .6rem;border-radius:999px}
+.badge .tag{background:var(--accent);color:var(--navy);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .6rem;border-radius:999px}
 .hero h1{font-size:clamp(2.8rem,6.2vw,5.2rem);font-weight:900;margin:1.6rem 0 1.4rem;letter-spacing:-.035em}
 .hero h1 .hl{position:relative;color:var(--brand);white-space:nowrap}
 .hero h1 .hl svg{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.32em;overflow:visible}
 .hero h1 .hl path{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:underline 1.2s .7s var(--ease) forwards}
 @keyframes underline{to{stroke-dashoffset:0}}
 .hero .lead{font-size:1.18rem}
+.tagline{font-size:.85rem;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 70%,var(--navy));margin:-.4rem 0 1rem}
 .hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.2rem}
 .hero-meta{display:flex;flex-wrap:wrap;gap:1.6rem;margin-top:2.6rem;color:var(--muted);font-size:.92rem;font-weight:500}
 .hero-meta div{display:flex;align-items:center;gap:.5rem}
@@ -112,10 +117,12 @@ section{padding:110px 0}
 /* hero visual */
 .visual{position:relative;aspect-ratio:1/1.02}
 .court-card{position:absolute;inset:6% 4% 6% 8%;border-radius:32px;background:linear-gradient(150deg,var(--brand),color-mix(in srgb,var(--brand) 70%,#000));box-shadow:var(--shadow-lg);overflow:hidden}
+.court-card .mark{position:absolute;left:50%;top:50%;width:62%;opacity:.1;transform:translate(-50%,-50%);animation:spinc 40s linear infinite}
+@keyframes spinc{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .court-card svg.lines{position:absolute;inset:0;width:100%;height:100%}
 .court-card .lines *{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2}
 .court-card .lines .draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:underline 2.4s .3s var(--ease) forwards}
-.float{position:absolute;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(13,27,58,.22))}
+.float{position:absolute;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(16,28,88,.22))}
 .float svg{width:100%;height:100%}
 .f1{width:40%;left:30%;top:28%}
 .f2{width:24%;left:0;top:62%;animation-delay:-2s}
@@ -180,7 +187,7 @@ section{padding:110px 0}
 .feat-main{background:linear-gradient(150deg,var(--brand),color-mix(in srgb,var(--brand) 72%,#000));color:#fff;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end}
 .feat-main h3{color:#fff;font-size:clamp(1.8rem,3vw,2.4rem);font-weight:800}
 .feat-main p{opacity:.85;margin-top:.6rem;max-width:480px}
-.feat-main svg.bg{position:absolute;right:-60px;top:-40px;width:420px;opacity:.16;animation:spin 60s linear infinite}
+.feat-main img.bg{position:absolute;right:-70px;top:-70px;width:440px;opacity:.14;animation:spin 60s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .feat-main svg.bg *{fill:none;stroke:#fff;stroke-width:3}
 .floors{display:grid;gap:1.2rem}
@@ -211,7 +218,7 @@ section{padding:110px 0}
 .event:hover .emoji{transform:scale(1.18) rotate(-10deg)}
 .event h3{font-size:1.7rem;font-weight:800;position:relative}
 .event p{margin-top:.5rem;font-size:.95rem;position:relative}
-.ev1{background:var(--accent);color:#fff}.ev1 h3{color:#fff}
+.ev1{background:var(--accent);color:var(--navy)}.ev1 h3{color:var(--navy)}
 .ev2{background:var(--brand);color:#e6ecfb}.ev2 h3{color:#fff}
 .ev3{background:#fff;border:1px solid var(--line);color:var(--text)}
 .event .circle{position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-70px;background:rgba(255,255,255,.14)}
@@ -224,10 +231,10 @@ section{padding:110px 0}
 .locs{display:grid;gap:.9rem;margin-top:2rem}
 .loc{display:flex;align-items:center;gap:1rem;background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
 .loc .n{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-family:var(--head);font-weight:900;flex:none;background:var(--brand-soft);color:var(--brand)}
-.loc.new .n{background:var(--accent);color:#fff}
+.loc.new .n{background:var(--accent);color:var(--navy)}
 .loc h4{font-size:1.05rem;font-weight:800}
 .loc span{color:var(--muted);font-size:.9rem}
-.loc .tag{margin-left:auto;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .65rem;border-radius:999px;background:var(--accent);color:#fff;white-space:nowrap}
+.loc .tag{margin-left:auto;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .65rem;border-radius:999px;background:var(--accent);color:var(--navy);white-space:nowrap}
 .loc .tag.og{background:var(--bg-2);color:var(--text)}
 .mapart{position:relative;aspect-ratio:1;max-width:480px;width:100%;margin-inline:auto}
 .mapart svg.m{width:100%;height:100%;border-radius:32px;box-shadow:var(--shadow-lg)}
@@ -240,8 +247,8 @@ section{padding:110px 0}
 .pin.p2 .pin-in{animation-delay:-1.5s}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .pin .lbl{background:#fff;color:var(--ink);font-weight:700;font-size:.8rem;padding:.4rem .75rem;border-radius:10px;box-shadow:var(--shadow-lg);white-space:nowrap;margin-bottom:.4rem}
-.pin.p2 .lbl{background:var(--accent);color:#fff}
-.pin svg{width:34px;height:42px;filter:drop-shadow(0 6px 8px rgba(13,27,58,.25))}
+.pin.p2 .lbl{background:var(--accent);color:var(--navy)}
+.pin svg{width:34px;height:42px;filter:drop-shadow(0 6px 8px rgba(16,28,88,.25))}
 @media (max-width:900px){.newloc-box{grid-template-columns:1fr}}
 @media (max-width:520px){.loc .tag{display:none}.loc{padding:1rem}}
 
@@ -340,7 +347,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 .h2.in::after{transform:scaleX(1)}
 .section-head .h2::after{content:"";display:block;width:64px;height:5px;border-radius:5px;margin-top:1rem;background:linear-gradient(90deg,var(--brand),var(--accent));transform:scaleX(0);transform-origin:left;transition:transform 1s .3s var(--ease)}
 /* "now open" ribbon */
-.ribbon{position:absolute;top:22px;right:-48px;transform:rotate(35deg);background:var(--accent);color:#fff;font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:.4rem 3.4rem;box-shadow:var(--shadow);z-index:2}
+.ribbon{position:absolute;top:22px;right:-48px;transform:rotate(35deg);background:var(--accent);color:var(--navy);font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:.4rem 3.4rem;box-shadow:var(--shadow);z-index:2}
 .ribbon span{display:inline-block;animation:wiggle 2.6s ease-in-out infinite}
 @keyframes wiggle{0%,80%,100%{transform:none}85%{transform:rotate(-6deg) scale(1.08)}90%{transform:rotate(6deg) scale(1.08)}}
 /* confetti on birthday card */
@@ -387,12 +394,12 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <path d="M19 18 L32 46 L45 18" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="51" cy="13" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/>
     </symbol>
-    <symbol id="i-football" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#0d1b3a" stroke-width="6"/><polygon points="100,62 136,88 122,130 78,130 64,88" fill="#0d1b3a"/><g fill="#0d1b3a"><path d="M100 8 L118 24 L100 36 L82 24Z"/><path d="M186 76 L192 100 L176 104 L170 82Z"/><path d="M14 76 L30 82 L24 104 L8 100Z"/><path d="M148 166 L158 180 L140 190 L132 174Z"/><path d="M52 166 L68 174 L60 190 L42 180Z"/></g><g stroke="#0d1b3a" stroke-width="4"><path d="M100 36 V62"/><path d="M136 88 L170 82"/><path d="M64 88 L30 82"/><path d="M122 130 L138 174"/><path d="M78 130 L62 174"/></g></symbol>
+    <symbol id="i-football" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#101c58" stroke-width="6"/><polygon points="100,62 136,88 122,130 78,130 64,88" fill="#101c58"/><g fill="#101c58"><path d="M100 8 L118 24 L100 36 L82 24Z"/><path d="M186 76 L192 100 L176 104 L170 82Z"/><path d="M14 76 L30 82 L24 104 L8 100Z"/><path d="M148 166 L158 180 L140 190 L132 174Z"/><path d="M52 166 L68 174 L60 190 L42 180Z"/></g><g stroke="#101c58" stroke-width="4"><path d="M100 36 V62"/><path d="M136 88 L170 82"/><path d="M64 88 L30 82"/><path d="M122 130 L138 174"/><path d="M78 130 L62 174"/></g></symbol>
     <symbol id="i-basket" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#ff7a2b"/><g fill="none" stroke="#5a2408" stroke-width="6"><path d="M6 100 H194"/><path d="M100 6 V194"/><path d="M34 32 C70 70 70 130 34 168"/><path d="M166 32 C130 70 130 130 166 168"/></g></symbol>
-    <symbol id="i-volley" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#ffd23f"/><g fill="none" stroke="#1450d8" stroke-width="12"><path d="M100 100 C100 60 70 25 30 25"/><path d="M100 100 C135 120 180 110 194 80"/><path d="M100 100 C70 125 60 170 80 194"/></g><circle cx="100" cy="100" r="94" fill="none" stroke="#d9a400" stroke-width="3"/></symbol>
-    <symbol id="i-badminton" viewBox="0 0 200 200"><g transform="rotate(-30 100 100)"><path d="M60 18 L140 18 L118 128 L82 128Z" fill="#fff" stroke="#0d1b3a" stroke-width="4" stroke-linejoin="round"/><g stroke="#9aa3ba" stroke-width="3"><path d="M100 18 V128"/><path d="M80 18 L92 128"/><path d="M120 18 L108 128"/><path d="M70 60 H130"/></g><path d="M80 128 H120 V140 A20 20 0 0 1 80 140Z" fill="#ff6b1a"/></g></symbol>
-    <symbol id="i-handball" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#e8f0ff" stroke="#1450d8" stroke-width="6"/><g fill="none" stroke="#1450d8" stroke-width="7"><path d="M100 6 C70 60 70 140 100 194"/><path d="M100 6 C130 60 130 140 100 194"/><path d="M10 70 C70 90 130 90 190 70"/><path d="M10 130 C70 110 130 110 190 130"/></g><circle cx="100" cy="100" r="16" fill="#ff6b1a"/></symbol>
-    <symbol id="i-tt" viewBox="0 0 200 200"><g transform="rotate(35 100 100)"><circle cx="100" cy="76" r="62" fill="#e5383b"/><circle cx="100" cy="76" r="62" fill="none" stroke="#0d1b3a" stroke-width="5"/><rect x="88" y="132" width="24" height="56" rx="10" fill="#b5835a"/></g><circle cx="158" cy="44" r="18" fill="#fff" stroke="#0d1b3a" stroke-width="5"/></symbol>
+    <symbol id="i-volley" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#ffd23f"/><g fill="none" stroke="#1d49a6" stroke-width="12"><path d="M100 100 C100 60 70 25 30 25"/><path d="M100 100 C135 120 180 110 194 80"/><path d="M100 100 C70 125 60 170 80 194"/></g><circle cx="100" cy="100" r="94" fill="none" stroke="#d9a400" stroke-width="3"/></symbol>
+    <symbol id="i-badminton" viewBox="0 0 200 200"><g transform="rotate(-30 100 100)"><path d="M60 18 L140 18 L118 128 L82 128Z" fill="#fff" stroke="#101c58" stroke-width="4" stroke-linejoin="round"/><g stroke="#9aa3ba" stroke-width="3"><path d="M100 18 V128"/><path d="M80 18 L92 128"/><path d="M120 18 L108 128"/><path d="M70 60 H130"/></g><path d="M80 128 H120 V140 A20 20 0 0 1 80 140Z" fill="#58acdc"/></g></symbol>
+    <symbol id="i-handball" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#e8f0ff" stroke="#1d49a6" stroke-width="6"/><g fill="none" stroke="#1d49a6" stroke-width="7"><path d="M100 6 C70 60 70 140 100 194"/><path d="M100 6 C130 60 130 140 100 194"/><path d="M10 70 C70 90 130 90 190 70"/><path d="M10 130 C70 110 130 110 190 130"/></g><circle cx="100" cy="100" r="16" fill="#58acdc"/></symbol>
+    <symbol id="i-tt" viewBox="0 0 200 200"><g transform="rotate(35 100 100)"><circle cx="100" cy="76" r="62" fill="#e5383b"/><circle cx="100" cy="76" r="62" fill="none" stroke="#101c58" stroke-width="5"/><rect x="88" y="132" width="24" height="56" rx="10" fill="#b5835a"/></g><circle cx="158" cy="44" r="18" fill="#fff" stroke="#101c58" stroke-width="5"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".12"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -407,7 +414,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
 <!-- NAV -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="#top" class="logo" aria-label="SportsVille home"><svg><use href="#logo"/></svg><span class="logo-text">Sports<span>Ville</span></span></a>
+    <a href="#top" class="logo" aria-label="SportsVille home"><img src="img/logo.png" alt="SportsVille, Home Court Advantage" width="800" height="227"></a>
     <nav class="menu" aria-label="Main">
       <a href="#about">About</a>
       <a href="#sports">Sports</a>
@@ -433,6 +440,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
     <div>
       <a href="#new-location" class="badge h-a"><span>A new SportsVille location is open</span><span class="tag">New</span></a>
       <h1 class="h-b words" data-words>Your healthy escape in the <span class="hl">heart of Beirut<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 4 296 12"/></svg></span></h1>
+      <p class="tagline h-c">Home Court Advantage</p>
       <p class="lead h-c">SportsVille is a multi-sport club built to take you away from a hectic, weary lifestyle. Football, basketball, volleyball, badminton, handball and table tennis, for every age and every level.</p>
       <div class="hero-cta h-d">
         <a href="#book" class="btn btn-primary">Book a court <svg><use href="#i-arrow"/></svg></a>
@@ -454,13 +462,14 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
           <path class="draw" d="M70 30 A140 140 0 0 0 330 30"/>
           <path class="draw" d="M70 390 A140 140 0 0 1 330 390"/>
         </svg>
-        <div class="bounce"><div class="bb"><svg><use href="#i-handball"/></svg></div><div class="shadow"></div></div>
+        <img class="mark" src="img/mark-white.png" alt="">
+        <div class="bounce"><div class="bb"><img src="img/icon.png" alt="" style="width:100%;height:100%;border-radius:50%"></div><div class="shadow"></div></div>
       </div>
       <div class="parallax" data-depth="18"><div class="float f1"><svg><use href="#i-basket"/></svg></div></div>
       <div class="parallax" data-depth="34"><div class="float f2"><svg><use href="#i-football"/></svg></div></div>
       <div class="parallax" data-depth="26"><div class="float f3"><svg><use href="#i-volley"/></svg></div></div>
       <div class="parallax" data-depth="40"><div class="float f4"><svg><use href="#i-badminton"/></svg></div></div>
-      <div class="stat-chip"><div class="ic"><svg><use href="#i-trophy"/></svg></div><div><b>6 sports</b><small>under one roof</small></div></div>
+      <div class="stat-chip"><img src="img/icon.png" alt="" style="width:44px;height:44px;border-radius:50%"><div><b>6 sports</b><small>Home Court Advantage</small></div></div>
     </div>
   </div>
 </section>
@@ -505,12 +514,12 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <p class="lead reveal d2">Book a court with friends for a casual match, or join a coached session. Whatever your ability, you’re welcome here.</p>
     </div>
     <div class="sport-grid">
-      <article class="sport tilt reveal" style="--c:#16a34a;--c-soft:#e7f7ec"><div class="icon"><svg><use href="#i-football"/></svg></div><h3>Football</h3><p>Grass football field for friendly matches, team training and academy sessions.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
-      <article class="sport tilt reveal d1" style="--c:#ff7a2b;--c-soft:#fff0e6"><div class="icon"><svg><use href="#i-basket"/></svg></div><h3>Basketball</h3><p>Courts for 5-a-side, 6-a-side or full games, with a choice of two floor types.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
-      <article class="sport tilt reveal d2" style="--c:#eab308;--c-soft:#fff8db"><div class="icon"><svg><use href="#i-volley"/></svg></div><h3>Volleyball</h3><p>Regulation-sized indoor courts with shock-absorbing, optimum-friction surfaces.</p><div class="tags"><span>Court rental</span></div></article>
-      <article class="sport tilt reveal" style="--c:#0ea5e9;--c-soft:#e4f5fd"><div class="icon"><svg><use href="#i-badminton"/></svg></div><h3>Badminton</h3><p>Quick rallies and fast footwork. Great for singles or doubles after work.</p><div class="tags"><span>Court rental</span></div></article>
+      <article class="sport tilt reveal" style="--c:var(--brand);--c-soft:var(--brand-soft)"><div class="icon"><svg><use href="#i-football"/></svg></div><h3>Football</h3><p>Grass football field for friendly matches, team training and academy sessions.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
+      <article class="sport tilt reveal d1" style="--c:var(--accent);--c-soft:var(--accent-soft)"><div class="icon"><svg><use href="#i-basket"/></svg></div><h3>Basketball</h3><p>Courts for 5-a-side, 6-a-side or full games, with a choice of two floor types.</p><div class="tags"><span>Court rental</span><span>Academy</span></div></article>
+      <article class="sport tilt reveal d2" style="--c:var(--brand);--c-soft:var(--brand-soft)"><div class="icon"><svg><use href="#i-volley"/></svg></div><h3>Volleyball</h3><p>Regulation-sized indoor courts with shock-absorbing, optimum-friction surfaces.</p><div class="tags"><span>Court rental</span></div></article>
+      <article class="sport tilt reveal" style="--c:var(--accent);--c-soft:var(--accent-soft)"><div class="icon"><svg><use href="#i-badminton"/></svg></div><h3>Badminton</h3><p>Quick rallies and fast footwork. Great for singles or doubles after work.</p><div class="tags"><span>Court rental</span></div></article>
       <article class="sport tilt reveal d1" style="--c:var(--brand);--c-soft:var(--brand-soft)"><div class="icon"><svg><use href="#i-handball"/></svg></div><h3>Handball</h3><p>Indoor handball courts for teams, schools and friendly games.</p><div class="tags"><span>Court rental</span></div></article>
-      <article class="sport tilt reveal d2" style="--c:#e5383b;--c-soft:#fdeaea"><div class="icon"><svg><use href="#i-tt"/></svg></div><h3>Table Tennis</h3><p>Tables ready for a quick game or a serious practice session.</p><div class="tags"><span>Play anytime</span></div></article>
+      <article class="sport tilt reveal d2" style="--c:var(--accent);--c-soft:var(--accent-soft)"><div class="icon"><svg><use href="#i-tt"/></svg></div><h3>Table Tennis</h3><p>Tables ready for a quick game or a serious practice session.</p><div class="tags"><span>Play anytime</span></div></article>
     </div>
   </div>
 </section>
@@ -524,7 +533,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
     </div>
     <div class="feat-grid">
       <div class="feat feat-main reveal left">
-        <svg class="bg" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><path d="M6 100 H194"/><path d="M100 6 V194"/><path d="M34 32 C70 70 70 130 34 168"/><path d="M166 32 C130 70 130 130 166 168"/></svg>
+        <img class="bg" src="img/mark-white.png" alt="" aria-hidden="true">
         <h3>Indoor courts for every format</h3>
         <p>Play 5-a-side, 6-a-side or full games. Our volleyball courts are regulation-sized, and every surface is designed for shock absorption and optimum friction.</p>
       </div>
@@ -561,7 +570,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
     <div class="events">
       <article class="event ev1 reveal"><span class="circle"></span><span class="emoji">☀️</span><div><h3>Summer Camps</h3><p>Football, basketball, volleyball and badminton, run by certified trainers with long experience of organizing summer camps.</p></div></article>
       <article class="event ev2 reveal d1"><span class="circle"></span><span class="emoji">🏆</span><div><h3>Tournaments</h3><p>Compete, meet new teams and play for the trophy. Follow us on Instagram for the next tournament dates.</p></div></article>
-      <article class="event ev3 reveal d2"><span class="circle"></span><span class="confetti" aria-hidden="true"><i style="left:10%;background:#ff6b1a;animation-delay:0s"></i><i style="left:25%;background:#1450d8;animation-delay:0.3s"></i><i style="left:40%;background:#ffd23f;animation-delay:0.6s"></i><i style="left:55%;background:#16a34a;animation-delay:0.15s"></i><i style="left:70%;background:#e5383b;animation-delay:0.45s"></i><i style="left:85%;background:#1450d8;animation-delay:0.75s"></i><i style="left:18%;background:#ffd23f;animation-delay:0.9s"></i><i style="left:62%;background:#ff6b1a;animation-delay:1.05s"></i></span><span class="emoji">🎉</span><div><h3>Birthday Parties</h3><p>Basketball or football themed parties for active kids, with mini-training sessions or full games, food and entertainment, plus outdoor fun in the garden area in summer.</p></div></article>
+      <article class="event ev3 reveal d2"><span class="circle"></span><span class="confetti" aria-hidden="true"><i style="left:10%;background:#58acdc;animation-delay:0s"></i><i style="left:25%;background:#1d49a6;animation-delay:0.3s"></i><i style="left:40%;background:#ffd23f;animation-delay:0.6s"></i><i style="left:55%;background:#16a34a;animation-delay:0.15s"></i><i style="left:70%;background:#101c58;animation-delay:0.45s"></i><i style="left:85%;background:#1d49a6;animation-delay:0.75s"></i><i style="left:18%;background:#ffd23f;animation-delay:0.9s"></i><i style="left:62%;background:#58acdc;animation-delay:1.05s"></i></span><span class="emoji">🎉</span><div><h3>Birthday Parties</h3><p>Basketball or football themed parties for active kids, with mini-training sessions or full games, food and entertainment, plus outdoor fun in the garden area in summer.</p></div></article>
     </div>
   </div>
 </section>
@@ -647,7 +656,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <a href="#top" class="logo"><svg><use href="#logo"/></svg><span class="logo-text">Sports<span>Ville</span></span></a>
+        <a href="#top" class="logo"><img src="img/logo.png" alt="SportsVille, Home Court Advantage" width="800" height="227" style="height:62px"></a>
         <p>A multi-sport club in the heart of Beirut. Your healthy escape from a hectic day.</p>
         <div class="socials">
           <a href="https://www.instagram.com/sportsvilleacademy/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a>
@@ -660,7 +669,7 @@ footer{background:var(--bg-2);padding:80px 0 32px;border-top:1px solid var(--lin
       <div><h5>Programs</h5><ul><li><a href="#programs">Football Academy</a></li><li><a href="#programs">Basketball Academy</a></li><li><a href="#programs">Summer Camps</a></li><li><a href="#programs">Tournaments</a></li><li><a href="#programs">Birthday Parties</a></li></ul></div>
       <div><h5>Visit</h5><ul><li><a href="#contact">Berlin St., Sakyet el Janzeer</a></li><li><a href="#new-location">New location</a></li><li><a href="https://openresa.com/club/Sportsville" target="_blank" rel="noopener">Book online</a></li><li><a href="tel:+9611781481">+961 1 781 481</a></li></ul></div>
     </div>
-    <div class="foot-bottom"><span>© <span id="yr"></span> SportsVille · Beirut, Lebanon</span><span>Play. Train. Belong.</span></div>
+    <div class="foot-bottom"><span>© <span id="yr"></span> SportsVille · Beirut, Lebanon</span><span>Home Court Advantage</span></div>
   </div>
 </footer>
 
